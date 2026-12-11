@@ -1,0 +1,48 @@
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+**/build/
+.next/
+coverage/
+**/coverage/
+.playwright/
+playwright-report/
+test-results/
+blob-report/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+.idea/
+
+# Private/sensitive local artifacts
+docs/evidence/private/
+HISTORY.private.md
+*.pem
+*.key
+*.p12
+secrets/
+
+# Mongo/local dumps
+*.bson
+dump/
