@@ -1,0 +1,34 @@
+﻿import bcrypt from "bcryptjs";
+import jwt, { type Secret, type SignOptions } from "jsonwebtoken";
+import { ObjectId } from "mongodb";
+import { getDb } from "../database/mongo.js";
+import { config } from "../config/env.js";
+import { AppError } from "../middleware/error.js";
+import type { AuthUser, Role } from "../middleware/auth.js";
+
+export async function login(email: string, password: string) {
+  const db = getDb();
+  const user = await db.collection("users").findOne<{ _id: ObjectId; email: string; passwordHash: string; name: string; role: Role; isActive: boolean }>({ email: email.toLowerCase() });
+  if (!user || !user.isActive) throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password");
+  const ok = await bcrypt.compare(password, user.passwordHash);
+  if (!ok) throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password");
+  const payload: AuthUser = { userId: String(user._id), email: user.email, name: user.name, role: user.role };
+  const secret: Secret = config.jwtSecret;
+  const options: SignOptions = { expiresIn: config.jwtExpiresIn as SignOptions["expiresIn"] };
+  const token = jwt.sign(payload, secret, options);
+  await db.collection("activityLogs").insertOne({
+    action: "auth.login",
+    actor: { userId: user._id, name: user.name, role: user.role },
+    entity: { type: "user", id: String(user._id) },
+    details: { email: user.email },
+    createdAt: new Date(),
+  });
+  return { token, user: payload };
+}
+
+export async function getMe(userId: string) {
+  const db = getDb();
+  const user = await db.collection("users").findOne({ _id: new ObjectId(userId) }, { projection: { passwordHash: 0 } });
+  if (!user) throw new AppError(404, "NOT_FOUND", "User not found");
+  return user;
+}

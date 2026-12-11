@@ -23,3 +23,10 @@
 
 ### Next intended action
 - Initialize git, npm workspaces monorepo, scaffold backend+frontend, install deps, implement DB layer and backend core, then frontend, then tests/docs.
+
+## 2026-12-11 - Session 2 continuation
+- Commit 5ae55f7 created locally. Push to GitHub failed: remote does not support this repository hash algorithm (no push completed).
+- MongoDB local verified standalone. db:init + db:seed PASS on inventra_db only (admin + 60 products + 2 customers). inventorydb untouched.
+- Backend implemented/typechecked: auth JWT+bcrypt+RBAC, products CRUD/filter/sort/pagination, inventory atomic stock adjust+movements, sales create/list with atomic stock guard (tx path or compensating fallback), analytics dashboard.
+- Frontend UI not wired yet; HTTP smoke test next.
+

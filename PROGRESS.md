@@ -1,51 +1,37 @@
-# PROGRESS.md — Inventra Progress Tracker
+﻿# PROGRESS.md - Inventra Progress Tracker
 
-Last updated: 2026-12-11 (Session 1, initial)
+Last updated: 2026-12-11 (Session 2 continuation)
 
 ## Current Status
-- **Phase:** 1 — Discovery & project initialization (in progress)
-- **Overall:** Workspace inspected, memory files created. No application code yet.
+- Phase: 2/3 in progress (DB initialized/seeded; core backend APIs started)
+- Foundation committed locally (5ae55f7). Backend core typechecked. Frontend scaffold only.
 
 ## Completed
-- [x] Workspace inspected (empty project root; separate InventoryManagementSystem exists and will not be touched)
-- [x] Tools verified: Node v24.16.0, npm 11.13.0, git 2.53.0, mongod 8.3.2, mongosh 2.14.1
-- [x] Remote repo inspected (https://github.com/Algorithm-alt/mongodb-project.git) — empty, no commits
-- [x] Persistent memory files created (AGENTS.md, HISTORY.md, PROGRESS.md, DECISIONS.md, CHANGELOG.md, DESIGN_SYSTEM.md, REQUIREMENTS.md, README.md)
-- [x] Master spec recorded at docs/MASTER_SPEC.md
-- [x] .gitignore and .env.example created
-- [x] Directory skeleton created
+- [x] Isolation confirmed (InventoryManagementSystem/inventorydb untouched)
+- [x] Env verified (Node/npm/git/mongod/mongosh)
+- [x] Memory files + spec/traceability created
+- [x] Git init + remote; npm workspaces scaffold
+- [x] Backend scaffold (Express+TS+native mongodb, DB allowlist, health, schema/index bootstrap)
+- [x] Frontend scaffold pinned (Vite 6.4.6, TS 5.8.3); deps installed (lockfile; --ignore-scripts workaround)
+- [x] Backend typecheck PASS; frontend typecheck+build PASS
+- [x] Local commit 5ae55f7
+- [x] Mongo local standalone verified; db:init PASS (inventra_db); db:seed PASS (admin+60 products+2 customers)
+- [x] Auth/products/inventory/sales/analytics APIs implemented + backend typecheck PASS
 
-## In Progress
-- [ ] Git init + npm workspaces scaffold
-- [ ] Backend scaffold (Express+TS+MongoDB driver)
-- [ ] Frontend scaffold (Vite+React+TS+Tailwind)
-- [ ] Dependency install
-
-## Pending (high level)
-- [ ] DB connection module with allowlist safety + health check
-- [ ] Schema validators, indexes, seed scripts, query demo scripts, benchmark scripts
-- [ ] Auth (JWT+bcrypt+RBAC) + security middleware
-- [ ] Products/Inventory/Sales/Customers/Reports/Users/ActivityLogs/Settings APIs
-- [ ] Aggregation endpoints, sorting/pagination (skip/limit + cursor), bulk ops
-- [ ] Frontend design system + layout + all pages + dark mode + responsive
-- [ ] Real frontend-backend integration (no mock business data)
-- [ ] Postman collection + environments
-- [ ] Tests (unit/integration/API/E2E/responsive) + lint/typecheck/build
-- [ ] Atlas configuration evidence (may need user auth)
-- [ ] Documentation + evidence screenshots + requirement traceability completion
-- [ ] Final verified push to GitHub
-
-## Verified Test Results
-- None yet (no code).
+## In Progress / Pending
+- [ ] Resolve GitHub push blocker (remote hash algorithm mismatch)
+- [ ] HTTP API smoke test
+- [ ] Frontend real UI wired to API
+- [ ] Remaining modules + demo/benchmark scripts + Postman + tests + docs/evidence + Atlas
 
 ## Known Bugs / Blockers
-- Atlas deployment requires user account auth/credentials (external) — defer to Phase 7, document steps.
-- GitHub push requires auth configured on this machine — will attempt; may need user action.
-- Remote repo is empty (no history) — safe to initialize.
+- Push failed: remote does not support this repository hash algorithm (local SHA-1).
+- npm install scripts failed on esbuild postinstall; used --ignore-scripts.
+- Atlas needs user auth.
 
-## Next Action (exact continuation point)
-1. `git init`, set remote, create initial commit scaffolding.
-2. Create root `package.json` with npm workspaces and scripts.
-3. Scaffold `backend/` (TS, express, mongodb driver, zod, bcrypt, jsonwebtoken, cors, helmet, morgan, rate-limit, dotenv) and `frontend/` (Vite React TS).
-4. Install deps and confirm builds.
-5. Implement backend DB config with strict DB-name allowlist.
+## Next Action
+1. Smoke-test API over HTTP.
+2. Commit backend features.
+3. Build/wire frontend pages to real API.
+4. Add remaining academic demos/tests/docs and resolve push.
+
