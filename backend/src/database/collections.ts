@@ -1,4 +1,4 @@
-import { getDb } from "../database/mongo.js";
+﻿import { getDb } from "../database/mongo.js";
 
 export const COLLECTIONS = {
   products: "products",

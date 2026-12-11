@@ -1,4 +1,4 @@
-import { Db } from "mongodb";
+﻿import { Db } from "mongodb";
 import { COLLECTIONS } from "./collections.js";
 
 export async function ensureCollectionsAndIndexes(db: Db) {
@@ -44,6 +44,7 @@ export async function ensureCollectionsAndIndexes(db: Db) {
         required: ["transactionId","items","subtotalPesewas","totalPesewas","paymentMethod","status","createdBy","createdAt"],
         properties: {
           transactionId: { bsonType: "string" },
+          idempotencyKey: { bsonType: ["string","null"] },
           items: { bsonType: "array", minItems: 1 },
           subtotalPesewas: { bsonType: ["int","long"], minimum: 0 },
           discountPesewas: { bsonType: ["int","long"], minimum: 0 },
@@ -78,6 +79,10 @@ export async function ensureCollectionsAndIndexes(db: Db) {
   await sales.createIndex({ createdAt: -1 }, { name: "idx_sales_createdAt" });
   await sales.createIndex({ "items.productId": 1 }, { name: "idx_sales_productId" });
   await sales.createIndex({ status: 1, createdAt: -1 }, { name: "idx_sales_status_createdAt" });
+  await sales.createIndex(
+    { idempotencyKey: 1, "createdBy.userId": 1 },
+    { unique: true, partialFilterExpression: { idempotencyKey: { $type: "string" } }, name: "uniq_idempotency" }
+  );
 
   await db.collection(COLLECTIONS.users).createIndex({ email: 1 }, { unique: true, name: "uniq_email" });
   await db.collection(COLLECTIONS.stockMovements).createIndex({ productId: 1, createdAt: -1 }, { name: "idx_stock_product_time" });

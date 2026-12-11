@@ -13,6 +13,7 @@ const saleSchema = z.object({
   discountPesewas: z.number().int().nonnegative().optional().default(0),
   customer: z.object({ name: z.string().min(1), phone: z.string().optional(), email: z.string().email().optional() }).nullable().optional(),
   notes: z.string().max(1000).optional(),
+  idempotencyKey: z.string().min(8).max(128).optional(),
 });
 
 salesRouter.get("/", requireAuth, asyncHandler(async (req, res) => {

@@ -30,3 +30,9 @@
 - Backend implemented/typechecked: auth JWT+bcrypt+RBAC, products CRUD/filter/sort/pagination, inventory atomic stock adjust+movements, sales create/list with atomic stock guard (tx path or compensating fallback), analytics dashboard.
 - Frontend UI not wired yet; HTTP smoke test next.
 
+
+## 2026-12-11 22:23 - Session 3 (sales hardening + sync)
+- Hardened sales: idempotencyKey (optional, unique per user via partial index), transaction-mode detection/reporting, standalone compensating fallback explicitly gated by ALLOW_UNSAFE_STANDALONE_SALES=true (not atomic; disabled by default).
+- Verified smoke test (supertest against real app/inventra_db, standalone fallback enabled): first sale 201, duplicate idempotent request 201 same sale id, stock decremented once (30->29), oversell 409 INSUFFICIENT_STOCK. Cleanup restored stock/removed test records.
+- Git sync: remote uses SHA-256 object format while local repo is SHA-1; direct push fails. Added scripts/git-sync-sha256.ps1 (safe snapshot sync, no force-push, excludes .git/.env/node_modules/dist/.git-backup/.mongo). Remote main contains equivalent content.
+- Pending: commit/sync these hardening+memory changes; build real frontend wired to APIs; remaining modules/tests/docs/Atlas.
