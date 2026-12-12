@@ -47,3 +47,45 @@
 ## D-009 — Frontend component system
 - **Date:** 2026-12-11
 - **Decision:** Tailwind + shadcn/ui-style components (owned in-repo) + Lucide icons + Recharts. Dark mode via class strategy, persisted in localStorage.
+
+## D-010 — Management modules and role-gated navigation
+- **Date:** 2026-12-12
+- **Decision:** Add customers, reports, activity logs, users, and settings as first-class modules (service + route + page). Sidebar shows a "Management" group filtered by role; mobile keeps 4 primary items plus a "More" sheet. Backend remains the source of truth for RBAC (`admin`, `inventory_manager`); pages degrade to a permission message on 403.
+- **Justification:** Preserves a clean 5-slot mobile nav while exposing all modules on desktop/mobile; UI never pretends to authorize.
+- **Consequences:** Direct URL access is still guarded by backend 403s; nav visibility is a convenience only.
+
+## D-011 — Settings storage as a single versioned document
+- **Date:** 2026-12-12
+- **Decision:** Store business settings as one document keyed `key: "app"` in `settings`; merge over `DEFAULT_SETTINGS` on read. Admin-only PATCH; profile and password endpoints operate on the authenticated user.
+- **Justification:** Simple, atomic, avoids scattering config keys; defaults keep the app usable before first save.
+- **Consequences:** Schema growth is additive; no per-tenant settings (single-tenant academic scope).
+
+## D-012 — User lifecycle safety
+- **Date:** 2026-12-12
+- **Decision:** Admin-only user CRUD. Never return `passwordHash` (projection). Guard the last active admin against demotion/deactivation/deletion; block self-deletion. Prefer deactivate over delete to preserve audit references.
+- **Justification:** Prevents lockout and preserves audit integrity.
+- **Consequences:** Additional DB count query on admin mutations.
+
+## D-013 — Reports are computed read models, not stored snapshots
+- **Date:** 2026-12-12
+- **Decision:** Inventory, sales, product-performance, and stock-movement reports are computed with aggregation pipelines at request time; CSV export streams generated text with GHS formatting from pesewas.
+- **Justification:** Always current; demonstrates required aggregation operators; avoids cache invalidation complexity.
+- **Consequences:** Report cost grows with data; acceptable at academic dataset size; indexes support the main filters.
+
+## D-014 — API integration testing strategy
+- **Date:** 2026-12-12
+- **Decision:** Use Vitest + Supertest against the real Express app and a dedicated `inventra_test_db`. Force test env via `backend/vitest.config.ts` (`test.env`), seed known users/products, run files sequentially, and drop the DB in teardown. A hard guard aborts if the connected database is not `inventra_test_db`.
+- **Justification:** Exercises real Mongo behavior (unique indexes, validators, atomic stock guards) without external services; enforces isolation.
+- **Consequences:** Requires a running local mongod; bcrypt rounds lowered only in tests for speed.
+
+## D-015 — Lockfile repair and deferred dependency upgrades
+- **Date:** 2026-12-12
+- **Decision:** The committed `package-lock.json` was malformed (duplicate/incomplete entries; `rollup` lacked a version), which broke Vitest startup. Regenerate the lockfile and reinstall. Do NOT run `npm audit fix --force`; record the two production advisories (mongodb driver, zod) and schedule safe, tested upgrades.
+- **Justification:** Restores reproducible installs without risky forced breaking changes.
+- **Consequences:** Lockfile changes are part of the commit; `npm ci --dry-run` validated consistency.
+
+## D-016 — Postman variable precedence
+- **Date:** 2026-12-12
+- **Decision:** Keep only inputs (`baseUrl`, admin credentials) in the Postman environment; keep derived values (`token`, `productId`, `customerId`, `userId`) as collection variables set by test scripts.
+- **Justification:** Postman environment values shadow collection values; empty env entries silently blanked the token and caused 401s.
+- **Consequences:** Collection runs standalone (collection defaults) or with the provided environment.

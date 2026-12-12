@@ -1,6 +1,23 @@
 ﻿# PROGRESS.md - Inventra Progress Tracker
 
-Last updated: 2026-12-11 (Session 2 continuation)
+Last updated: 2026-12-12 (Session 6)
+
+## Session 6 — completed/verified
+- [x] Backend modules: customers, reports (inventory/sales/product-performance/stock-movements + CSV), activity-logs, users, settings; services+routes+validators, RBAC; mounted in route index.
+- [x] Frontend pages: Customers, Reports, Activity Logs, Users, Settings; lazy routes; role-gated "Management" nav (desktop groups + mobile "More" sheet).
+- [x] Live API smoke tests for new endpoints + CSV + customer CRUD + viewer RBAC (403 on reports/activity/users).
+- [x] Vitest+Supertest suite: 48/48 PASS against isolated inventra_test_db (forced test env + DB guard + teardown).
+- [x] Repaired corrupted root rollup and regenerated package-lock.json (rollup 4.70.2); `npm ci --dry-run` OK.
+- [x] Postman collection + environment; CLI run: 34 requests, 15 assertions, 0 failures.
+- [x] npm audit (prod): 2 advisories (mongodb driver critical, zod high) require breaking upgrades; deferred (no --force), documented.
+- [x] Verified: backend typecheck PASS, frontend typecheck PASS, Vite production build PASS, vitest PASS.
+
+## Next Action
+1. Review git status/diff (no secrets), stage intended changes, commit with meaningful message.
+2. Push/sync via `scripts/git-sync-sha256.ps1`; verify remote contents.
+3. Pending: Playwright E2E/responsive suite; safe dependency upgrades; Atlas (blocked on user); final README/report polish.
+
+## Earlier status (Session 2-4)
 
 ## Current Status
 - Phase: 2/3 in progress (DB initialized/seeded; core backend APIs started)
@@ -28,9 +45,9 @@ Last updated: 2026-12-11 (Session 2 continuation)
 
 ## Known Bugs / Blockers
 - Direct push from local SHA-1 repo to SHA-256 remote fails; use scripts/git-sync-sha256.ps1.
-- npm install scripts failed on esbuild postinstall; used --ignore-scripts.
-- npm audit: 5 vulns (breaking upgrades) deferred.
+- npm audit (prod): 2 advisories (mongodb driver critical, zod high) require breaking upgrades; deferred per no-force rule.
 - Atlas needs user auth.
+- Nested `npm run` broken by stray `C:\Users\baido\node_modules\.bin\npm`; use workspace binaries directly.
 
 ## Next Action
 1. Commit and sync current sales-hardening/docs changes.

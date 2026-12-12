@@ -1,0 +1,431 @@
+import { beforeAll, afterAll, describe, it, expect } from "vitest";
+import request from "supertest";
+import bcrypt from "bcryptjs";
+import { ObjectId, type Db } from "mongodb";
+import { createApp } from "../src/app.js";
+import { connectToDatabase, closeDatabase } from "../src/database/mongo.js";
+import { ensureCollectionsAndIndexes } from "../src/database/init.js";
+
+const app = createApp();
+let db: Db;
+
+const PASSWORD = "Passw0rd123!";
+const seedUsers = {
+  admin: { name: "Test Admin", email: "admin@inventra.test", role: "admin", isActive: true },
+  manager: { name: "Test Manager", email: "manager@inventra.test", role: "inventory_manager", isActive: true },
+  sales: { name: "Test Sales", email: "sales@inventra.test", role: "sales_officer", isActive: true },
+  viewer: { name: "Test Viewer", email: "viewer@inventra.test", role: "viewer", isActive: true },
+  inactive: { name: "Inactive User", email: "inactive@inventra.test", role: "viewer", isActive: false },
+} as const;
+
+const tokens: Record<string, string> = {};
+const userIds: Record<string, string> = {};
+const productIds: Record<string, string> = {};
+
+const bearer = (key: string) => ({ Authorization: `Bearer ${tokens[key]}` });
+
+function productDoc(over: Record<string, unknown> = {}) {
+  const now = new Date();
+  return {
+    sku: `TST-${Math.random().toString(36).slice(2, 9).toUpperCase()}`,
+    name: "Test Product",
+    category: "Laptops",
+    brand: "HP",
+    description: "Test product description",
+    pricePesewas: 10000,
+    stock: 10,
+    reorderLevel: 2,
+    supplier: { name: "Test Supplier", location: "Accra" },
+    tags: ["test"],
+    images: [],
+    isActive: true,
+    createdAt: now,
+    updatedAt: now,
+    ...over,
+  };
+}
+
+async function stockOf(key: string) {
+  const doc: any = await db.collection("products").findOne({ _id: new ObjectId(productIds[key]) });
+  return doc.stock;
+}
+
+beforeAll(async () => {
+  db = await connectToDatabase();
+  if (db.databaseName !== "inventra_test_db") {
+    throw new Error(`Refusing to run tests against "${db.databaseName}"`);
+  }
+  await db.dropDatabase();
+  await ensureCollectionsAndIndexes(db);
+
+  const now = new Date();
+  for (const [key, def] of Object.entries(seedUsers)) {
+    const passwordHash = await bcrypt.hash(PASSWORD, 4);
+    const res = await db.collection("users").insertOne({
+      name: def.name,
+      email: def.email,
+      passwordHash,
+      role: def.role,
+      isActive: def.isActive,
+      createdAt: now,
+      updatedAt: now,
+    });
+    userIds[key] = String(res.insertedId);
+  }
+
+  for (const key of ["admin", "manager", "sales", "viewer"]) {
+    const def = seedUsers[key as keyof typeof seedUsers];
+    const res = await request(app).post("/api/v1/auth/login").send({ email: def.email, password: PASSWORD });
+    expect(res.status).toBe(200);
+    tokens[key] = res.body.data.token;
+  }
+
+  const seeded = {
+    base: productDoc({ sku: "TST-BASE-001", name: "Base Test Product", stock: 10, pricePesewas: 25000 }),
+    oversell: productDoc({ sku: "TST-OVER-001", name: "Scarce Product", stock: 1 }),
+    inactive: productDoc({ sku: "TST-INACT-001", name: "Inactive Product", isActive: false }),
+    idem: productDoc({ sku: "TST-IDEM-001", name: "Idempotent Product", stock: 10 }),
+  };
+  const inserted = await db.collection("products").insertMany(Object.values(seeded));
+  Object.keys(seeded).forEach((key, i) => { productIds[key] = String(inserted.insertedIds[i]); });
+}, 90000);
+
+afterAll(async () => {
+  try { await db.dropDatabase(); } finally { await closeDatabase(); }
+}, 60000);
+
+describe("auth & RBAC", () => {
+  it("rejects unauthenticated access", async () => {
+    const res = await request(app).get("/api/v1/auth/me");
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe("UNAUTHORIZED");
+  });
+
+  it("logs in and returns a token with the user payload", async () => {
+    const res = await request(app).post("/api/v1/auth/login").send({ email: seedUsers.admin.email, password: PASSWORD });
+    expect(res.status).toBe(200);
+    expect(res.body.data.token).toBeTypeOf("string");
+    expect(res.body.data.user.role).toBe("admin");
+  });
+
+  it("rejects a wrong password", async () => {
+    const res = await request(app).post("/api/v1/auth/login").send({ email: seedUsers.admin.email, password: "wrong-password" });
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects an inactive account", async () => {
+    const res = await request(app).post("/api/v1/auth/login").send({ email: seedUsers.inactive.email, password: PASSWORD });
+    expect(res.status).toBe(401);
+  });
+
+  it("forbids viewers from creating products", async () => {
+    const res = await request(app).post("/api/v1/products").set(bearer("viewer")).send(productDoc());
+    expect(res.status).toBe(403);
+  });
+
+  it("forbids viewers from managing users, reports and activity", async () => {
+    for (const path of ["/api/v1/users", "/api/v1/reports/inventory", "/api/v1/activity-logs"]) {
+      const res = await request(app).get(path).set(bearer("viewer"));
+      expect(res.status, path).toBe(403);
+    }
+  });
+
+  it("forbids inventory managers from deleting products", async () => {
+    const res = await request(app).delete(`/api/v1/products/${productIds.base}`).set(bearer("manager"));
+    expect(res.status).toBe(403);
+  });
+});
+
+describe("products", () => {
+  let createdId = "";
+
+  it("creates a product", async () => {
+    const res = await request(app).post("/api/v1/products").set(bearer("admin")).send(productDoc({ sku: "TST-CREATE-001", name: "Created Product" }));
+    expect(res.status).toBe(201);
+    expect(res.body.data.sku).toBe("TST-CREATE-001");
+    createdId = String(res.body.data._id);
+  });
+
+  it("rejects a duplicate SKU", async () => {
+    const res = await request(app).post("/api/v1/products").set(bearer("admin")).send(productDoc({ sku: "TST-CREATE-001" }));
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("DUPLICATE_KEY");
+  });
+
+  it("rejects invalid payloads", async () => {
+    const res = await request(app).post("/api/v1/products").set(bearer("admin")).send({ sku: "NO-NAME" });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("fetches a product by id", async () => {
+    const res = await request(app).get(`/api/v1/products/${createdId}`).set(bearer("viewer"));
+    expect(res.status).toBe(200);
+    expect(res.body.data.name).toBe("Created Product");
+  });
+
+  it("lists and searches products with pagination", async () => {
+    const res = await request(app).get("/api/v1/products?search=Created&limit=5").set(bearer("viewer"));
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.pagination.total).toBeGreaterThanOrEqual(1);
+  });
+
+  it("updates a product", async () => {
+    const res = await request(app).patch(`/api/v1/products/${createdId}`).set(bearer("manager")).send({ pricePesewas: 12345 });
+    expect(res.status).toBe(200);
+    expect(res.body.data.pricePesewas).toBe(12345);
+  });
+
+  it("deletes a product as admin", async () => {
+    const del = await request(app).delete(`/api/v1/products/${createdId}`).set(bearer("admin"));
+    expect(del.status).toBe(200);
+    const after = await request(app).get(`/api/v1/products/${createdId}`).set(bearer("admin"));
+    expect(after.status).toBe(404);
+  });
+});
+
+describe("inventory adjustments", () => {
+  it("restocks atomically", async () => {
+    const before = await stockOf("base");
+    const res = await request(app).post("/api/v1/inventory/adjust").set(bearer("manager")).send({ productId: productIds.base, delta: 5, reason: "Delivery received", type: "restock" });
+    expect(res.status).toBe(201);
+    expect(res.body.data.product.stock).toBe(before + 5);
+  });
+
+  it("prevents negative stock", async () => {
+    const before = await stockOf("base");
+    const res = await request(app).post("/api/v1/inventory/adjust").set(bearer("manager")).send({ productId: productIds.base, delta: -(before + 50), reason: "Bad adjustment" });
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("INSUFFICIENT_STOCK");
+    expect(await stockOf("base")).toBe(before);
+  });
+
+  it("rejects a zero delta", async () => {
+    const res = await request(app).post("/api/v1/inventory/adjust").set(bearer("manager")).send({ productId: productIds.base, delta: 0, reason: "Noop" });
+    expect(res.status).toBe(400);
+  });
+
+  it("forbids viewers from adjusting stock", async () => {
+    const res = await request(app).post("/api/v1/inventory/adjust").set(bearer("viewer")).send({ productId: productIds.base, delta: 1, reason: "nope" });
+    expect(res.status).toBe(403);
+  });
+
+  it("records stock movements", async () => {
+    const res = await request(app).get(`/api/v1/inventory/movements?productId=${productIds.base}`).set(bearer("viewer"));
+    expect(res.status).toBe(200);
+    expect(res.body.data.length).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("sales", () => {
+  it("creates a sale and decrements stock", async () => {
+    const before = await stockOf("base");
+    const res = await request(app).post("/api/v1/sales").set(bearer("sales")).send({
+      items: [{ productId: productIds.base, quantity: 2 }],
+      paymentMethod: "cash",
+      customer: { name: "Walk-in Customer" },
+    });
+    expect(res.status).toBe(201);
+    expect(res.body.data.status).toBe("completed");
+    expect(res.body.data.totalPesewas).toBe(50000);
+    expect(await stockOf("base")).toBe(before - 2);
+  });
+
+  it("prevents overselling", async () => {
+    const before = await stockOf("oversell");
+    const res = await request(app).post("/api/v1/sales").set(bearer("sales")).send({ items: [{ productId: productIds.oversell, quantity: 5 }], paymentMethod: "cash" });
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("INSUFFICIENT_STOCK");
+    expect(await stockOf("oversell")).toBe(before);
+  });
+
+  it("rejects a discount above the subtotal", async () => {
+    const res = await request(app).post("/api/v1/sales").set(bearer("sales")).send({
+      items: [{ productId: productIds.idem, quantity: 1 }],
+      paymentMethod: "cash",
+      discountPesewas: 999999,
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it("rejects sales of inactive products", async () => {
+    const res = await request(app).post("/api/v1/sales").set(bearer("sales")).send({ items: [{ productId: productIds.inactive, quantity: 1 }], paymentMethod: "cash" });
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("INACTIVE_PRODUCT");
+  });
+
+  it("forbids viewers from recording sales", async () => {
+    const res = await request(app).post("/api/v1/sales").set(bearer("viewer")).send({ items: [{ productId: productIds.idem, quantity: 1 }], paymentMethod: "cash" });
+    expect(res.status).toBe(403);
+  });
+
+  it("is idempotent for repeated keys", async () => {
+    const key = "idem-key-0001";
+    const before = await stockOf("idem");
+    const first = await request(app).post("/api/v1/sales").set(bearer("sales")).send({ items: [{ productId: productIds.idem, quantity: 1 }], paymentMethod: "card", idempotencyKey: key });
+    const second = await request(app).post("/api/v1/sales").set(bearer("sales")).send({ items: [{ productId: productIds.idem, quantity: 1 }], paymentMethod: "card", idempotencyKey: key });
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(201);
+    expect(String(second.body.data._id)).toBe(String(first.body.data._id));
+    expect(await stockOf("idem")).toBe(before - 1);
+  });
+});
+
+describe("customers", () => {
+  let customerId = "";
+
+  it("creates a customer", async () => {
+    const res = await request(app).post("/api/v1/customers").set(bearer("sales")).send({ name: "Kofi Test", email: "kofi@test.local", phone: "+233200000000" });
+    expect(res.status).toBe(201);
+    customerId = String(res.body.data._id);
+  });
+
+  it("searches customers", async () => {
+    const res = await request(app).get("/api/v1/customers?search=Kofi").set(bearer("viewer"));
+    expect(res.status).toBe(200);
+    expect(res.body.pagination.total).toBeGreaterThanOrEqual(1);
+  });
+
+  it("returns customer detail with stats", async () => {
+    const res = await request(app).get(`/api/v1/customers/${customerId}`).set(bearer("viewer"));
+    expect(res.status).toBe(200);
+    expect(res.body.data.stats.orders).toBeTypeOf("number");
+    expect(Array.isArray(res.body.data.purchaseHistory)).toBe(true);
+  });
+
+  it("updates a customer", async () => {
+    const res = await request(app).patch(`/api/v1/customers/${customerId}`).set(bearer("manager")).send({ phone: "+233244444444" });
+    expect(res.status).toBe(200);
+    expect(res.body.data.phone).toBe("+233244444444");
+  });
+
+  it("forbids viewers from deleting and allows admin", async () => {
+    const denied = await request(app).delete(`/api/v1/customers/${customerId}`).set(bearer("viewer"));
+    expect(denied.status).toBe(403);
+    const ok = await request(app).delete(`/api/v1/customers/${customerId}`).set(bearer("admin"));
+    expect(ok.status).toBe(200);
+  });
+});
+
+describe("users", () => {
+  let createdId = "";
+
+  it("creates a user without leaking the password hash", async () => {
+    const res = await request(app).post("/api/v1/users").set(bearer("admin")).send({ name: "New Officer", email: "officer@inventra.test", password: "Officer123!", role: "sales_officer" });
+    expect(res.status).toBe(201);
+    expect(res.body.data.passwordHash).toBeUndefined();
+    createdId = String(res.body.data._id);
+  });
+
+  it("rejects duplicate emails", async () => {
+    const res = await request(app).post("/api/v1/users").set(bearer("admin")).send({ name: "Dupe", email: "officer@inventra.test", password: "Officer123!", role: "viewer" });
+    expect(res.status).toBe(409);
+  });
+
+  it("protects the last active admin", async () => {
+    const res = await request(app).patch(`/api/v1/users/${userIds.admin}`).set(bearer("admin")).send({ isActive: false });
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("LAST_ADMIN");
+  });
+
+  it("prevents deleting your own account", async () => {
+    const res = await request(app).delete(`/api/v1/users/${userIds.admin}`).set(bearer("admin"));
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe("CANNOT_DELETE_SELF");
+  });
+
+  it("deletes another user", async () => {
+    const res = await request(app).delete(`/api/v1/users/${createdId}`).set(bearer("admin"));
+    expect(res.status).toBe(200);
+  });
+});
+
+describe("settings", () => {
+  it("returns default settings", async () => {
+    const res = await request(app).get("/api/v1/settings").set(bearer("viewer"));
+    expect(res.status).toBe(200);
+    expect(res.body.data.companyName).toBeTypeOf("string");
+    expect(res.body.data.currency).toBe("GHS");
+  });
+
+  it("restricts business settings to admins", async () => {
+    const res = await request(app).patch("/api/v1/settings").set(bearer("manager")).send({ companyName: "Nope" });
+    expect(res.status).toBe(403);
+  });
+
+  it("updates business settings as admin", async () => {
+    const res = await request(app).patch("/api/v1/settings").set(bearer("admin")).send({ companyName: "Inventra Test Co", defaultReorderLevel: 7 });
+    expect(res.status).toBe(200);
+    expect(res.body.data.companyName).toBe("Inventra Test Co");
+    expect(res.body.data.defaultReorderLevel).toBe(7);
+  });
+
+  it("updates the current user profile", async () => {
+    const res = await request(app).patch("/api/v1/settings/profile").set(bearer("manager")).send({ name: "Renamed Manager" });
+    expect(res.status).toBe(200);
+    const me = await request(app).get("/api/v1/auth/me").set(bearer("manager"));
+    expect(me.body.data.name).toBe("Renamed Manager");
+  });
+
+  it("rejects an incorrect current password", async () => {
+    const res = await request(app).post("/api/v1/settings/password").set(bearer("sales")).send({ currentPassword: "wrong", newPassword: "BrandNew123!" });
+    expect(res.status).toBe(400);
+  });
+
+  it("changes the password and allows login with the new one", async () => {
+    const change = await request(app).post("/api/v1/settings/password").set(bearer("sales")).send({ currentPassword: PASSWORD, newPassword: "BrandNew123!" });
+    expect(change.status).toBe(200);
+    const login = await request(app).post("/api/v1/auth/login").send({ email: seedUsers.sales.email, password: "BrandNew123!" });
+    expect(login.status).toBe(200);
+  });
+});
+
+describe("reports & activity logs", () => {
+  it("builds an inventory report", async () => {
+    const res = await request(app).get("/api/v1/reports/inventory").set(bearer("admin"));
+    expect(res.status).toBe(200);
+    expect(res.body.data.summary.totalProducts).toBeGreaterThan(0);
+    expect(Array.isArray(res.body.data.byCategory)).toBe(true);
+  });
+
+  it("builds a sales report", async () => {
+    const res = await request(app).get("/api/v1/reports/sales").set(bearer("admin"));
+    expect(res.status).toBe(200);
+    expect(res.body.data.summary.orders).toBeGreaterThanOrEqual(1);
+    expect(res.body.data.topProducts.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("builds a product performance report", async () => {
+    const res = await request(app).get("/api/v1/reports/product-performance").set(bearer("admin"));
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.data.length).toBeGreaterThan(0);
+  });
+
+  it("builds a stock movement report", async () => {
+    const res = await request(app).get("/api/v1/reports/stock-movements").set(bearer("admin"));
+    expect(res.status).toBe(200);
+    expect(res.body.data.summary.movements).toBeGreaterThan(0);
+  });
+
+  it("exports inventory CSV", async () => {
+    const res = await request(app).get("/api/v1/reports/export?type=inventory").set(bearer("admin"));
+    expect(res.status).toBe(200);
+    expect(res.headers["content-type"]).toContain("text/csv");
+    expect(res.text.split("\n")[0]).toContain("SKU,Name,Category");
+  });
+
+  it("lists activity logs and distinct actions", async () => {
+    const res = await request(app).get("/api/v1/activity-logs?limit=50").set(bearer("admin"));
+    expect(res.status).toBe(200);
+    expect(res.body.pagination.total).toBeGreaterThan(0);
+    expect(res.body.actions.length).toBeGreaterThan(0);
+  });
+
+  it("filters activity logs by action", async () => {
+    const res = await request(app).get("/api/v1/activity-logs?action=product.created").set(bearer("admin"));
+    expect(res.status).toBe(200);
+    expect(res.body.data.every((l: any) => l.action === "product.created")).toBe(true);
+  });
+});

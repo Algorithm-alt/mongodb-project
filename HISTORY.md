@@ -37,6 +37,26 @@
 - Git sync: remote uses SHA-256 object format while local repo is SHA-1; direct push fails. Added scripts/git-sync-sha256.ps1 (safe snapshot sync, no force-push, excludes .git/.env/node_modules/dist/.git-backup/.mongo). Remote main contains equivalent content.
 - Pending: commit/sync these hardening+memory changes; build real frontend wired to APIs; remaining modules/tests/docs/Atlas.
 
+## 2026-12-12 - Session 5 (resume: demo scripts + index benchmark + dashboard polish)
+- Session recovery performed: read AGENTS/HISTORY/PROGRESS/DECISIONS/REQUIREMENTS/DESIGN_SYSTEM/MASTER_SPEC; git status/log; inspected implementation.
+- Found uncommitted prior work: Mongo demo-query script, index benchmark script, dashboard redesign, Logo/AppShell/index.css refinements.
+- Diagnosed environment issues: (a) nested `npm run` picks up a stray broken `C:\Users\baido\node_modules\.bin\npm` shim via npm ancestor-bin PATH injection; worked around by invoking workspace binaries directly. (b) root Vite's esbuild 0.25.12 lacked `@esbuild/win32-x64` (from earlier --ignore-scripts install); installed the optional platform binary; frontend production build now PASS.
+- Fixed benchmark script: previous filter matched 0 docs (all "Laptops" were generated inactive). Rewrote data generation + explain extraction. New run returns 428 docs; docs examined 5000 -> 428 (91.4% reduction), plan SORT+COLLSCAN -> FETCH+IXSCAN, same result count.
+- Verified demo:queries PASS (all required CRUD/ops/aggregation/bulk/cursor demos, self-cleaning, leftover 0).
+- Fixed sidebar logo contrast regression (dark sidebar now gets `<Logo light />`).
+- Verified: backend typecheck PASS, frontend typecheck PASS, frontend production build PASS.
+- Recorded evidence docs/database/mongodb-demos.md and docs/database/index-benchmark.md.
+
+## 2026-12-12 - Session 6 (management modules + tests + Postman + dependency repair)
+- Added backend modules: customers, reports (inventory/sales/product-performance/stock-movements + CSV), activity-logs, users, settings; services + routes, RBAC, Zod validation; all mounted in `routes/index.ts`.
+- Added frontend pages: Customers, Reports, Activity Logs, Users, Settings; lazy routes in `App.tsx`; role-filtered "Management" nav group + mobile "More" sheet in `AppShell.tsx`; fixed missing `section-title` styling by inlining.
+- API smoke tests (PowerShell, live backend): new endpoints 200; CSV exports `text/csv`; customer create/update/detail/delete round trip; viewer RBAC 200 on customers/settings and 403 on reports/activity/users; settings PATCH admin-only; temp records cleaned.
+- Added Vitest+Supertest integration suite (`backend/tests/api.test.ts`, 48 tests) against `inventra_test_db` with forced test env in `backend/vitest.config.ts`, seeded users/products, teardown; hard DB-name guard. All pass.
+- Diagnosed dependency breakage: root `node_modules/rollup` lacked `package.json` and `package-lock.json` was malformed (rollup entry missing version) → Vitest failed to start. Regenerated lockfile (`npm install`; rollup 4.70.2); `npm ci --dry-run` passes; originals backed up under `%TEMP%`.
+- Created `postman/Inventra.postman_collection.json` (12 folders, all modules, cleanup last) + `Inventra.postman_environment.json`. First CLI run returned 401s because empty environment values shadowed collection variables; fixed by keeping only inputs in the environment. Final run: 34 requests, 15 assertions, 0 failures (~4.9s).
+- npm audit (prod): 2 advisories requiring breaking upgrades (mongodb driver critical, zod high); deferred, no `--force`; recorded in REQUIREMENTS/DECISIONS.
+- Verified: backend typecheck PASS, frontend typecheck PASS, Vite production build PASS, vitest 48/48 PASS.
+
 ## 2026-12-12 00:11 - Session 4 (frontend + browser QA)
 - Built professional frontend (real API): logo, login, protected shell (forest sidebar/topbar/mobile nav/dark mode), dashboard/products/add-edit/preview/inventory/adjust/sales/record-sale/analytics pages.
 - Fixed Vite dev config issue (removed tailwindcss/vite plugin dependency; used plain CSS). Added route lazy-loading (build chunk split).

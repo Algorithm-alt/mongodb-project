@@ -10,6 +10,11 @@ const ProductFormPage = lazy(() => import("./pages/ProductFormPage").then(m => (
 const InventoryPage = lazy(() => import("./pages/InventoryPage").then(m => ({ default: m.InventoryPage })));
 const SalesPage = lazy(() => import("./pages/SalesPage").then(m => ({ default: m.SalesPage })));
 const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage").then(m => ({ default: m.AnalyticsPage })));
+const CustomersPage = lazy(() => import("./pages/CustomersPage").then(m => ({ default: m.CustomersPage })));
+const ReportsPage = lazy(() => import("./pages/ReportsPage").then(m => ({ default: m.ReportsPage })));
+const ActivityLogsPage = lazy(() => import("./pages/ActivityLogsPage").then(m => ({ default: m.ActivityLogsPage })));
+const UsersPage = lazy(() => import("./pages/UsersPage").then(m => ({ default: m.UsersPage })));
+const SettingsPage = lazy(() => import("./pages/SettingsPage").then(m => ({ default: m.SettingsPage })));
 
 function RouteFallback() {
   return <div style={{padding:32, color:"var(--text-muted)"}}>Loading...</div>;
@@ -30,6 +35,11 @@ export default function App() {
             <Route path="sales" element={<SalesPage />} />
             <Route path="sales/new" element={<SalesPage openNew />} />
             <Route path="analytics" element={<AnalyticsPage />} />
+            <Route path="customers" element={<CustomersPage />} />
+            <Route path="reports" element={<ReportsPage />} />
+            <Route path="activity-logs" element={<ActivityLogsPage />} />
+            <Route path="users" element={<UsersPage />} />
+            <Route path="settings" element={<SettingsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Route>
