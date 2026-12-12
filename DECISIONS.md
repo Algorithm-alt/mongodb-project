@@ -98,3 +98,8 @@
 
 ## D-019 — Cross-format synchronization (2026-12-12)
 - Replace workspace mirroring with a pinned remote parent and committed path delta. Compare upstream blobs against the reviewed local base after converting Git blob hashes; reject unexpected changes. Publish by normal push from a temporary clone and verify the remote ref. No copying ignored working files.
+
+## D-020 — Password recovery lifecycle (2026-12-12)
+- Use persisted account/IP limits and keyed OTP/reset digests. Replacement issuance supersedes the previous challenge and reset grant.
+- Use generic recovery responses and mock mail in tests; require private TLS SMTP credentials for live delivery.
+- Make reset authorization single-use and no longer than five minutes or the original challenge expiry.

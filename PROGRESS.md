@@ -1,6 +1,13 @@
 ﻿# PROGRESS.md - Inventra Progress Tracker
 
-Last updated: 2026-12-12 (Session 8)
+Last updated: 2026-12-12 (Session 11)
+
+## Session 11 — password recovery
+- [x] Audited and completed secure password recovery backend/frontend.
+- [x] Account/IP login throttling, keyed OTP, expiry/resend/attempt/issuance limits and reset replay/session invalidation implemented.
+- [x] Forgot, Verify, Reset and Success recovery screens implemented.
+- [x] 66/66 Vitest, 39 Postman requests/21 assertions, lint, typecheck, build and audit pass.
+- [ ] Configure private SMTP and PASSWORD_RESET_HMAC_SECRET; live email delivery unverified.
 
 ## Session 8 — recovery
 - [x] Recovered changes from local 1bc761c; `npm run verify:history` passed without seeding (300 unique sales and 794 movements).

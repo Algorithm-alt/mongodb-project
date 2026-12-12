@@ -31,6 +31,8 @@ if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
 
 Set `JWT_SECRET` privately to at least 32 random characters and `SEED_ADMIN_PASSWORD` to a unique password (12+ characters, at most 72 bytes). The seed creates `SEED_ADMIN_EMAIL` with `SEED_ADMIN_NAME` on first use. Existing credentials are never reset. Rotate old demo passwords in Settings. A missing/placeholder JWT key in local development produces a temporary key; production and Atlas require a configured private key.
 
+Password recovery requires private `PASSWORD_RESET_HMAC_SECRET` and SMTP values `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `MAIL_FROM`. Keep credentials out of git and use TLS/STARTTLS. Vitest uses mock mail and `inventra_test_db`; live delivery is not claimed.
+
 For a **new** installation only:
 ```powershell
 npm run db:init
