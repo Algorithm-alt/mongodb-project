@@ -8,24 +8,29 @@
     "backend"
   ],
   "scripts": {
-    "dev": "concurrently -n backend,frontend -c green,cyan \"npm:dev --workspace backend\" \"npm:dev --workspace frontend\"",
-    "dev:backend": "npm run dev --workspace backend",
-    "dev:frontend": "npm run dev --workspace frontend",
-    "build": "npm run build --workspace backend && npm run build --workspace frontend",
-    "lint": "npm run lint --workspace backend && npm run lint --workspace frontend",
-    "typecheck": "npm run typecheck --workspace backend && npm run typecheck --workspace frontend",
-    "test": "npm run test --workspace backend",
-    "test:frontend": "npm run test --workspace frontend",
-    "db:init": "npm run db:init --workspace backend",
-    "db:seed": "npm run db:seed --workspace backend",
-    "db:reset": "npm run db:reset --workspace backend",
-    "demo:queries": "npm run demo:queries --workspace backend",
-    "benchmark:indexes": "npm run benchmark:indexes --workspace backend"
+    "verify:history": "node --import tsx backend/src/scripts/verify-history.ts",
+    "dev": "concurrently -k -n backend,frontend \"node --watch --env-file=.env --import tsx backend/src/server.ts\" \"node scripts/workspace.mjs run dev -w frontend -- --host 127.0.0.1\"",
+    "dev:backend": "node --watch --env-file=.env --import tsx backend/src/server.ts",
+    "dev:frontend": "node scripts/workspace.mjs run dev -w frontend -- --host 127.0.0.1",
+    "build": "node scripts/workspace.mjs run build --workspaces",
+    "lint": "eslint backend/src backend/tests frontend/src scripts/*.mjs",
+    "typecheck": "node scripts/workspace.mjs run typecheck --workspaces",
+    "test": "node scripts/workspace.mjs test --workspace backend",
+    "test:postman": "node --import tsx backend/tests/postman.ts",
+    "test:frontend": "node --env-file=.env scripts/final-ui-review.mjs",
+    "db:init": "node --import tsx backend/src/scripts/db-init.ts",
+    "db:seed": "node --import tsx backend/src/scripts/db-seed.ts",
+    "db:reset": "node --import tsx backend/src/scripts/db-reset.ts",
+    "demo:queries": "node --import tsx backend/src/scripts/demo-queries.ts",
+    "benchmark:indexes": "node --import tsx backend/src/scripts/benchmark-indexes.ts",
+    "atlas:check": "node --env-file=.env.atlas --import tsx backend/src/scripts/atlas-check.ts"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.1.2",
+    "@typescript-eslint/parser": "^8.75.0",
+    "eslint": "^10.0.0"
   },
   "engines": {
-    "node": ">=20"
+    "node": "^22.13.0 || >=24.0.0"
   }
 }

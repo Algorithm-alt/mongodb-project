@@ -6,7 +6,7 @@ export type Product = {
   supplier: { name: string; location: string; contact?: string | null };
   tags: string[]; images: string[]; isActive: boolean; createdAt: string; updatedAt: string;
 };
-export type Sale = { _id: string; transactionId: string; items: any[]; subtotalPesewas: number; discountPesewas: number; totalPesewas: number; paymentMethod: string; status: string; customer?: any; createdBy: any; createdAt: string; transactionMode?: string };
+export type Sale = { _id: string; transactionId: string; items: any[]; subtotalPesewas: number; discountPesewas: number; totalPesewas: number; paymentMethod: string; status: string; customer?: any; createdBy: any; createdAt: string; transactionMode?: string; isDemo?: boolean };
 export type ApiError = { error: { code: string; message: string; details?: any } };
 
 export function formatGhs(pesewas: number) { return `GH₵ ${(pesewas / 100).toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2})}`; }

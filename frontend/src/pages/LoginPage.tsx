@@ -7,8 +7,8 @@ import { Boxes, ShieldCheck, BarChart3, ArrowRight } from "lucide-react";
 export function LoginPage() {
   const { user, login, loading } = useAuth();
   const loc = useLocation() as any;
-  const [email, setEmail] = useState("admin@inventra.local");
-  const [password, setPassword] = useState("ChangeMe123!");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   if (!loading && user) return <Navigate to={loc.state?.from || "/"} replace />;
@@ -42,20 +42,16 @@ export function LoginPage() {
           <form onSubmit={submit}>
             <div className="field">
               <label className="label" htmlFor="email">Email address</label>
-              <input id="email" className="input" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@inventra.com" required />
+              <input id="email" className="input" autoComplete="username" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@inventra.com" required />
             </div>
             <div className="field">
               <label className="label" htmlFor="password">Password</label>
-              <input id="password" className="input" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password" required />
+              <input id="password" className="input" autoComplete="current-password" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password" required />
             </div>
             <button className="btn btn-primary" type="submit" disabled={busy} style={{width:"100%", justifyContent:"center", marginTop:8, height:44}}>
               {busy ? <span className="spinner" /> : <><span>Sign in</span><ArrowRight size={16}/></>}
             </button>
           </form>
-          <div className="demo-box">
-            <strong>Demo account (local seed)</strong>
-            <div style={{marginTop:6}}>admin@inventra.local / ChangeMe123!</div>
-          </div>
         </div>
       </div>
     </div>

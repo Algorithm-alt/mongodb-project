@@ -2,6 +2,7 @@
 import { getDb } from "../database/mongo.js";
 import { AppError } from "../middleware/error.js";
 import type { AuthUser } from "../middleware/auth.js";
+import { pagination } from "../utils/pagination.js";
 
 export interface ProductInput {
   sku: string; name: string; category: string; brand: string; description: string;
@@ -52,7 +53,7 @@ export async function listProducts(query: any) {
 
   return {
     items,
-    pagination: { page: safePage, limit: safeLimit, total, totalPages: Math.max(Math.ceil(total / safeLimit), 1) },
+    pagination: pagination(safePage, safeLimit, total),
   };
 }
 
@@ -110,6 +111,9 @@ export async function deleteProduct(id: string, actor: AuthUser) {
   if (!ObjectId.isValid(id)) throw new AppError(400, "INVALID_ID", "Invalid product id");
   const existing = await db.collection("products").findOne({ _id: new ObjectId(id) });
   if (!existing) throw new AppError(404, "NOT_FOUND", "Product not found");
+  if (await db.collection("sales").findOne({ "items.productId": existing._id }, { projection: { _id: 1 } })) {
+    throw new AppError(409, "PRODUCT_HAS_SALES", "This product has sales history. Deactivate it instead.");
+  }
   await db.collection("products").deleteOne({ _id: new ObjectId(id) });
   await db.collection("activityLogs").insertOne({
     action: "product.deleted", actor: { userId: new ObjectId(actor.userId), name: actor.name, role: actor.role },

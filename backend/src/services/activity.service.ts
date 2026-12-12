@@ -1,6 +1,8 @@
 import { ObjectId, type Filter } from "mongodb";
 import { getDb } from "../database/mongo.js";
 import type { AuthUser } from "../middleware/auth.js";
+import { AppError } from "../middleware/error.js";
+import { pagination } from "../utils/pagination.js";
 
 export async function recordActivity(
   action: string,
@@ -36,15 +38,29 @@ export async function listActivity(query: any) {
     if (query.to) filter.createdAt.$lte = new Date(String(query.to));
   }
 
+  const cursor = query.cursor;
+  let window = filter;
+  if (cursor !== undefined) {
+    const match = /^(\d{13}):([0-9a-f]{24})$/.exec(cursor);
+    if (!match || query.page !== undefined) throw new AppError(400, "INVALID_CURSOR", "Provide a valid cursor without page");
+    const time = new Date(Number(match[1]));
+    window = { $and: [filter, { $or: [
+      { createdAt: { $lt: time } }, { createdAt: time, _id: { $lt: new ObjectId(match[2]) } },
+    ] }] };
+  }
   const [items, total, actions] = await Promise.all([
-    db.collection("activityLogs").find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).toArray(),
+    db.collection("activityLogs").find(window).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit + 1).toArray(),
     db.collection("activityLogs").countDocuments(filter),
     db.collection("activityLogs").distinct("action"),
   ]);
 
+  const more = items.length > limit;
+  if (more) items.pop();
+  const last = items.at(-1);
+  const nextCursor = more && last ? `${last.createdAt.getTime()}:${last._id}` : null;
   return {
     items,
     actions: (actions as string[]).sort(),
-    pagination: { page, limit, total, totalPages: Math.max(Math.ceil(total / limit), 1) },
+    pagination: cursor ? { limit, pageSize: limit, total, nextCursor } : { ...pagination(page, limit, total), nextCursor },
   };
 }

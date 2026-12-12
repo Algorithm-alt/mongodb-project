@@ -1,7 +1,9 @@
 ﻿import { Db } from "mongodb";
 import { COLLECTIONS } from "./collections.js";
+import { assertAllowedDbName } from "../config/env.js";
 
 export async function ensureCollectionsAndIndexes(db: Db) {
+  assertAllowedDbName(db.databaseName);
   const existing = new Set((await db.listCollections({}, { nameOnly: true }).toArray()).map(c => c.name));
 
   const ensure = async (name: string, options?: Parameters<Db["createCollection"]>[1]) => {
@@ -87,5 +89,6 @@ export async function ensureCollectionsAndIndexes(db: Db) {
   await db.collection(COLLECTIONS.users).createIndex({ email: 1 }, { unique: true, name: "uniq_email" });
   await db.collection(COLLECTIONS.stockMovements).createIndex({ productId: 1, createdAt: -1 }, { name: "idx_stock_product_time" });
   await db.collection(COLLECTIONS.activityLogs).createIndex({ createdAt: -1 }, { name: "idx_activity_time" });
+  await db.collection(COLLECTIONS.activityLogs).createIndex({ createdAt: -1, _id: -1 }, { name: "idx_activity_cursor" });
   await db.collection(COLLECTIONS.customers).createIndex({ email: 1 }, { name: "idx_customer_email" });
 }

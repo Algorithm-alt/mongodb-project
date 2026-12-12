@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2, ShoppingCart, Search, Receipt } from "lucide-react";
 import { api } from "../lib/api";
@@ -21,9 +21,17 @@ export function SalesPage({ openNew }: { openNew?: boolean }) {
   const [q, setQ] = useState("");
   useEffect(()=>{ if(openNew) setShowNew(true); },[openNew]);
 
-  const salesQ = useQuery({ queryKey:["sales"], queryFn: ()=> api<{data:Sale[]; pagination:any}>("/api/v1/sales?limit=20") });
+  const [page, setPage] = useState(1);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const args = new URLSearchParams({limit:"20", page:String(page), search:q.trim()});
+  if (from) args.set("from", from);
+  if (to) args.set("to", `${to}T23:59:59.999Z`);
+  const salesQ = useQuery({ queryKey:["sales", args.toString()], queryFn: ()=> api<{data:Sale[]; pagination:{total:number;totalPages:number}}>(`/api/v1/sales?${args}`) });
+  const pg = salesQ.data?.pagination;
+  const retry = useRef<{payload:string;key:string} | null>(null);
   const productsQ = useQuery({ queryKey:["products","salepick"], queryFn: ()=> api<{data:Product[]; pagination:any}>("/api/v1/products?limit=100&status=in_stock&sortBy=name&sortDir=asc"), enabled: showNew });
-  const sales = salesQ.data?.data || [];
+  const filteredSales = salesQ.data?.data || [];
   const products = (productsQ.data?.data || []).filter(p=>p.isActive && p.stock>0);
 
   const [lines, setLines] = useState<Line[]>([]);
@@ -50,6 +58,9 @@ export function SalesPage({ openNew }: { openNew?: boolean }) {
   const createMut = useMutation({
     mutationFn: (payload:any)=> api<{data:Sale}>("/api/v1/sales", {method:"POST", body:JSON.stringify(payload)}),
     onSuccess: (r)=> {
+      retry.current = null;
+      setPage(1); setQ(""); setFrom(""); setTo("");
+      qc.invalidateQueries({queryKey:["notifications"]});
       toast.push({title:"Sale recorded", message:`${r.data.transactionId} · ${formatGhs(r.data.totalPesewas)}`});
       setShowNew(false); setLines([]); setCustomerName(""); setNotes(""); setDiscountGhs("0"); setProdSearch("");
       qc.invalidateQueries({queryKey:["sales"]}); qc.invalidateQueries({queryKey:["products"]}); qc.invalidateQueries({queryKey:["dashboard"]}); qc.invalidateQueries({queryKey:["movements"]});
@@ -68,13 +79,13 @@ export function SalesPage({ openNew }: { openNew?: boolean }) {
       discountPesewas,
       customer: customerName.trim() ? { name: customerName.trim() } : null,
       notes: notes.trim() || undefined,
-      idempotencyKey: (crypto?.randomUUID?.() || `web-${Date.now()}-${Math.random().toString(16).slice(2)}`),
     };
-    createMut.mutate(payload);
+    const signature = JSON.stringify(payload);
+    if (retry.current?.payload !== signature) retry.current = {payload:signature, key:crypto.randomUUID()};
+    createMut.mutate({...payload, idempotencyKey:retry.current.key});
   };
 
   const filteredProducts = products.filter(p => { const s=prodSearch.toLowerCase(); return !s || p.name.toLowerCase().includes(s) || p.sku.toLowerCase().includes(s) || p.brand.toLowerCase().includes(s); }).slice(0,8);
-  const filteredSales = sales.filter(s => { const t=q.toLowerCase(); return !t || s.transactionId.toLowerCase().includes(t) || (s.customer?.name||"").toLowerCase().includes(t) || (s.items||[]).some((i:any)=>String(i.name||"").toLowerCase().includes(t)); });
 
   return (
     <div>
@@ -86,11 +97,14 @@ export function SalesPage({ openNew }: { openNew?: boolean }) {
       <div className="card panel">
         <div className="toolbar">
           <div className="toolbar-left">
-            <div className="search-wrap" style={{width:"min(340px,100%)"}}><Search /><input className="input search-input" placeholder="Search transaction, customer, product..." value={q} onChange={e=>setQ(e.target.value)} /></div>
+            <div className="search-wrap" style={{width:"min(340px,100%)"}}><Search /><input aria-label="Search sales" className="input search-input" placeholder="Transaction, customer, SKU..." maxLength={80} value={q} onChange={e=>{setPage(1);setQ(e.target.value);}} /></div>
+            <label>From <input className="input" type="date" value={from} max={to} onChange={e=>{setPage(1);setFrom(e.target.value);}} /></label>
+            <label>Through <input className="input" type="date" value={to} min={from} onChange={e=>{setPage(1);setTo(e.target.value);}} /></label>
+            {(q || to || from) && <button className="btn btn-secondary" onClick={()=>{setQ("");setFrom("");setTo("");setPage(1);}}>Clear</button>}
           </div>
-          <div className="toolbar-right muted" style={{fontSize:13}}>{filteredSales.length} shown</div>
+          {pg && <div className="toolbar-right muted" style={{fontSize:13}}>{filteredSales.length} of {pg.total} sales</div>}
         </div>
-        {salesQ.isLoading ? <div style={{padding:30,textAlign:"center"}}><Spinner dark/></div> : filteredSales.length===0 ? (
+        {salesQ.error ? <p role="alert">Could not load sales.</p> : salesQ.isLoading ? <div style={{padding:30,textAlign:"center"}}><Spinner dark/></div> : !filteredSales.length && (q||from||to) ? <p>No sales match these filters.</p> : filteredSales.length===0 ? (
           <EmptyState icon={<Receipt size={24}/>} title="No sales yet" message="Record your first sale to start tracking revenue and stock movement." action={canSell?<button className="btn btn-primary" onClick={()=>setShowNew(true)}>Record sale</button>:undefined} />
         ) : (
           <div className="table-wrap"><table className="table">
@@ -98,7 +112,7 @@ export function SalesPage({ openNew }: { openNew?: boolean }) {
             <tbody>
               {filteredSales.map(s=>(
                 <tr key={s._id}>
-                  <td><div style={{fontWeight:600}}>{s.transactionId}</div><div className="product-meta">{s.createdBy?.name || "-"}</div></td>
+                  <td><div style={{fontWeight:600}}>{s.transactionId}</div><div className="product-meta">{s.createdBy?.name || "-"}{s.isDemo && <span className="demo-tag">Fictional sale</span>}</div></td>
                   <td className="muted">{(s.items||[]).map((i:any)=>`${i.name} x${i.quantity}`).slice(0,2).join(", ")}{(s.items||[]).length>2?` +${s.items.length-2} more`:""}</td>
                   <td>{s.customer?.name || <span className="muted">Walk-in</span>}</td>
                   <td style={{textTransform:"capitalize"}}>{s.paymentMethod?.replace("_"," ")}</td>
@@ -110,11 +124,16 @@ export function SalesPage({ openNew }: { openNew?: boolean }) {
             </tbody>
           </table></div>
         )}
+        {pg && pg.totalPages > 1 && <div className="table-footer">
+          <button className="page-btn" disabled={page===1} onClick={()=>setPage(page-1)}>Prev</button>
+          <span>Page {page} of {pg.totalPages}</span>
+          <button className="page-btn" disabled={page>=pg.totalPages} onClick={()=>setPage(page+1)}>Next</button>
+        </div>}
       </div>
 
-      {showNew && <Modal title="Record new sale" subtitle="Select products, confirm quantities, and complete the transaction." onClose={()=>{ setShowNew(false); if(loc.pathname==="/sales/new") nav("/sales"); }} wide>
+      {showNew && canSell && <Modal title="Record new sale" subtitle="Select products, confirm quantities, and complete the transaction." onClose={()=>{ setShowNew(false); if(loc.pathname==="/sales/new") nav("/sales"); }} wide>
         <form onSubmit={submitSale}>
-          <div style={{display:"grid", gridTemplateColumns:"minmax(0,1.4fr) minmax(0,1fr)", gap:20}}>
+          <div className="sale-layout">
             <div>
               <div className="field">
                 <label className="label">Add products</label>

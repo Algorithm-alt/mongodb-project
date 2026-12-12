@@ -1,0 +1,2081 @@
+{
+  "generatedAt": "2026-12-12T14:44:54.434Z",
+  "base": "http://127.0.0.1:5173",
+  "widths": [
+    {
+      "key": "1440x900",
+      "lightFile": "docs\\evidence\\ui\\final-review\\dashboard-1440x900-light.png",
+      "darkFile": "docs\\evidence\\ui\\final-review\\dashboard-1440x900-dark.png",
+      "light": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "devicePixelRatio": 1,
+        "zoom": 1,
+        "theme": "light",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 1440,
+          "clientWidth": 1440,
+          "height": 1517
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "276px 276px 276px 276px",
+          "heights": [
+            132,
+            132,
+            132,
+            132
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "547.047px 352.953px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 264,
+                "y": 312,
+                "width": 547,
+                "height": 470
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 827,
+                "y": 312,
+                "width": 353,
+                "height": 470
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "flex",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "none",
+          "background": "rgb(9, 46, 39)",
+          "color": "rgb(236, 253, 245)",
+          "height": 0
+        },
+        "mobileNav": {
+          "display": "none",
+          "background": "rgb(9, 46, 39)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 1219,
+            "y": 13.5,
+            "width": 36,
+            "height": 36
+          },
+          "navMinHeight": 0
+        },
+        "contentPadding": "24px"
+      },
+      "dark": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "devicePixelRatio": 1,
+        "zoom": 1,
+        "theme": "dark",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 1440,
+          "clientWidth": 1440,
+          "height": 1517
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "276px 276px 276px 276px",
+          "heights": [
+            132,
+            132,
+            132,
+            132
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "547.047px 352.953px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 264,
+                "y": 312,
+                "width": 547,
+                "height": 470
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 827,
+                "y": 312,
+                "width": 353,
+                "height": 470
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "flex",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "none",
+          "background": "rgb(7, 33, 29)",
+          "color": "rgb(236, 253, 245)",
+          "height": 0
+        },
+        "mobileNav": {
+          "display": "none",
+          "background": "rgb(7, 33, 29)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 1219,
+            "y": 13.5,
+            "width": 36,
+            "height": 36
+          },
+          "navMinHeight": 0
+        },
+        "contentPadding": "24px"
+      }
+    },
+    {
+      "key": "1920x1080",
+      "lightFile": "docs\\evidence\\ui\\final-review\\dashboard-1920x1080-light.png",
+      "darkFile": "docs\\evidence\\ui\\final-review\\dashboard-1920x1080-dark.png",
+      "light": {
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "devicePixelRatio": 1,
+        "zoom": 1,
+        "theme": "light",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 1920,
+          "clientWidth": 1920,
+          "height": 1365
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "396px 396px 396px 396px",
+          "heights": [
+            132,
+            132,
+            132,
+            132
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "838.812px 541.172px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 264,
+                "y": 312,
+                "width": 838.8,
+                "height": 318
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 1118.8,
+                "y": 312,
+                "width": 541.2,
+                "height": 318
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "flex",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "none",
+          "background": "rgb(9, 46, 39)",
+          "color": "rgb(236, 253, 245)",
+          "height": 0
+        },
+        "mobileNav": {
+          "display": "none",
+          "background": "rgb(9, 46, 39)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 1699,
+            "y": 13.5,
+            "width": 36,
+            "height": 36
+          },
+          "navMinHeight": 0
+        },
+        "contentPadding": "24px"
+      },
+      "dark": {
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "devicePixelRatio": 1,
+        "zoom": 1,
+        "theme": "dark",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 1920,
+          "clientWidth": 1920,
+          "height": 1365
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "396px 396px 396px 396px",
+          "heights": [
+            132,
+            132,
+            132,
+            132
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "838.812px 541.172px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 264,
+                "y": 312,
+                "width": 838.8,
+                "height": 318
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 1118.8,
+                "y": 312,
+                "width": 541.2,
+                "height": 318
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "flex",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "none",
+          "background": "rgb(7, 33, 29)",
+          "color": "rgb(236, 253, 245)",
+          "height": 0
+        },
+        "mobileNav": {
+          "display": "none",
+          "background": "rgb(7, 33, 29)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 1699,
+            "y": 13.5,
+            "width": 36,
+            "height": 36
+          },
+          "navMinHeight": 0
+        },
+        "contentPadding": "24px"
+      }
+    },
+    {
+      "key": "1280x720",
+      "lightFile": "docs\\evidence\\ui\\final-review\\dashboard-1280x720-light.png",
+      "darkFile": "docs\\evidence\\ui\\final-review\\dashboard-1280x720-dark.png",
+      "light": {
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "devicePixelRatio": 1,
+        "zoom": 1,
+        "theme": "light",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 1280,
+          "clientWidth": 1280,
+          "height": 1517
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "236px 236px 236px 236px",
+          "heights": [
+            132,
+            132,
+            132,
+            132
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "449.797px 290.188px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 264,
+                "y": 312,
+                "width": 449.8,
+                "height": 470
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 729.8,
+                "y": 312,
+                "width": 290.2,
+                "height": 470
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "flex",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "none",
+          "background": "rgb(9, 46, 39)",
+          "color": "rgb(236, 253, 245)",
+          "height": 0
+        },
+        "mobileNav": {
+          "display": "none",
+          "background": "rgb(9, 46, 39)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 1059,
+            "y": 13.5,
+            "width": 36,
+            "height": 36
+          },
+          "navMinHeight": 0
+        },
+        "contentPadding": "24px"
+      },
+      "dark": {
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "devicePixelRatio": 1,
+        "zoom": 1,
+        "theme": "dark",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 1280,
+          "clientWidth": 1280,
+          "height": 1517
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "236px 236px 236px 236px",
+          "heights": [
+            132,
+            132,
+            132,
+            132
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "449.797px 290.188px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 264,
+                "y": 312,
+                "width": 449.8,
+                "height": 470
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 729.8,
+                "y": 312,
+                "width": 290.2,
+                "height": 470
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "flex",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "none",
+          "background": "rgb(7, 33, 29)",
+          "color": "rgb(236, 253, 245)",
+          "height": 0
+        },
+        "mobileNav": {
+          "display": "none",
+          "background": "rgb(7, 33, 29)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 1059,
+            "y": 13.5,
+            "width": 36,
+            "height": 36
+          },
+          "navMinHeight": 0
+        },
+        "contentPadding": "24px"
+      }
+    },
+    {
+      "key": "1024x768",
+      "lightFile": "docs\\evidence\\ui\\final-review\\dashboard-1024x768-light.png",
+      "darkFile": "docs\\evidence\\ui\\final-review\\dashboard-1024x768-dark.png",
+      "light": {
+        "viewport": {
+          "width": 1024,
+          "height": 768
+        },
+        "devicePixelRatio": 1,
+        "zoom": 1,
+        "theme": "light",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 1024,
+          "clientWidth": 1024,
+          "height": 2053
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "360px 360px",
+          "heights": [
+            132,
+            132,
+            132,
+            132
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "437.641px 282.344px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 264,
+                "y": 510,
+                "width": 437.6,
+                "height": 470
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 717.6,
+                "y": 510,
+                "width": 282.3,
+                "height": 470
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "flex",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "none",
+          "background": "rgb(9, 46, 39)",
+          "color": "rgb(236, 253, 245)",
+          "height": 0
+        },
+        "mobileNav": {
+          "display": "none",
+          "background": "rgb(9, 46, 39)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 803,
+            "y": 13.5,
+            "width": 36,
+            "height": 36
+          },
+          "navMinHeight": 0
+        },
+        "contentPadding": "24px"
+      },
+      "dark": {
+        "viewport": {
+          "width": 1024,
+          "height": 768
+        },
+        "devicePixelRatio": 1,
+        "zoom": 1,
+        "theme": "dark",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 1024,
+          "clientWidth": 1024,
+          "height": 2053
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "360px 360px",
+          "heights": [
+            132,
+            132,
+            132,
+            132
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "437.641px 282.344px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 264,
+                "y": 510,
+                "width": 437.6,
+                "height": 470
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 717.6,
+                "y": 510,
+                "width": 282.3,
+                "height": 470
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "flex",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "none",
+          "background": "rgb(7, 33, 29)",
+          "color": "rgb(236, 253, 245)",
+          "height": 0
+        },
+        "mobileNav": {
+          "display": "none",
+          "background": "rgb(7, 33, 29)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 803,
+            "y": 13.5,
+            "width": 36,
+            "height": 36
+          },
+          "navMinHeight": 0
+        },
+        "contentPadding": "24px"
+      }
+    },
+    {
+      "key": "768x1024",
+      "lightFile": "docs\\evidence\\ui\\final-review\\dashboard-768x1024-light.png",
+      "darkFile": "docs\\evidence\\ui\\final-review\\dashboard-768x1024-dark.png",
+      "light": {
+        "viewport": {
+          "width": 768,
+          "height": 1024
+        },
+        "devicePixelRatio": 2,
+        "zoom": 1,
+        "theme": "light",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 768,
+          "clientWidth": 768,
+          "height": 2057
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "360px 360px",
+          "heights": [
+            132,
+            132,
+            132,
+            132
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "437.641px 282.344px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 16,
+                "y": 446,
+                "width": 437.6,
+                "height": 470
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 469.6,
+                "y": 446,
+                "width": 282.3,
+                "height": 470
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "none",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "flex",
+          "background": "rgb(9, 46, 39)",
+          "color": "rgb(236, 253, 245)",
+          "height": 58
+        },
+        "mobileNav": {
+          "display": "block",
+          "background": "rgb(9, 46, 39)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            55,
+            55,
+            55,
+            55,
+            55
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 658,
+            "y": 6.5,
+            "width": 44,
+            "height": 44
+          },
+          "navMinHeight": 55
+        },
+        "contentPadding": "16px 16px 92px",
+        "notificationPanel": {
+          "x": 416,
+          "y": 62,
+          "width": 340,
+          "height": 655
+        }
+      },
+      "dark": {
+        "viewport": {
+          "width": 768,
+          "height": 1024
+        },
+        "devicePixelRatio": 2,
+        "zoom": 1,
+        "theme": "dark",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 768,
+          "clientWidth": 768,
+          "height": 2057
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "360px 360px",
+          "heights": [
+            132,
+            132,
+            132,
+            132
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "437.641px 282.344px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 16,
+                "y": 446,
+                "width": 437.6,
+                "height": 470
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 469.6,
+                "y": 446,
+                "width": 282.3,
+                "height": 470
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "none",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "flex",
+          "background": "rgb(7, 33, 29)",
+          "color": "rgb(236, 253, 245)",
+          "height": 58
+        },
+        "mobileNav": {
+          "display": "block",
+          "background": "rgb(7, 33, 29)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            55,
+            55,
+            55,
+            55,
+            55
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 658,
+            "y": 6.5,
+            "width": 44,
+            "height": 44
+          },
+          "navMinHeight": 55
+        },
+        "contentPadding": "16px 16px 92px"
+      }
+    },
+    {
+      "key": "390x844",
+      "lightFile": "docs\\evidence\\ui\\final-review\\dashboard-390x844-light.png",
+      "darkFile": "docs\\evidence\\ui\\final-review\\dashboard-390x844-dark.png",
+      "light": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "devicePixelRatio": 2,
+        "zoom": 1,
+        "theme": "light",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 390,
+          "clientWidth": 390,
+          "height": 2794
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "174px 174px",
+          "heights": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "358px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 16,
+                "y": 529,
+                "width": 358,
+                "height": 361
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 16,
+                "y": 906,
+                "width": 358,
+                "height": 470
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "none",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "flex",
+          "background": "rgb(9, 46, 39)",
+          "color": "rgb(236, 253, 245)",
+          "height": 58
+        },
+        "mobileNav": {
+          "display": "block",
+          "background": "rgb(9, 46, 39)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            55,
+            55,
+            55,
+            55,
+            55
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 280,
+            "y": 6.5,
+            "width": 44,
+            "height": 44
+          },
+          "navMinHeight": 55
+        },
+        "contentPadding": "16px 16px 92px",
+        "notificationPanel": {
+          "x": 38,
+          "y": 62,
+          "width": 340,
+          "height": 655
+        }
+      },
+      "dark": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "devicePixelRatio": 2,
+        "zoom": 1,
+        "theme": "dark",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 390,
+          "clientWidth": 390,
+          "height": 2794
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "174px 174px",
+          "heights": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "358px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 16,
+                "y": 529,
+                "width": 358,
+                "height": 361
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 16,
+                "y": 906,
+                "width": 358,
+                "height": 470
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "none",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "flex",
+          "background": "rgb(7, 33, 29)",
+          "color": "rgb(236, 253, 245)",
+          "height": 58
+        },
+        "mobileNav": {
+          "display": "block",
+          "background": "rgb(7, 33, 29)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            55,
+            55,
+            55,
+            55,
+            55
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 280,
+            "y": 6.5,
+            "width": 44,
+            "height": 44
+          },
+          "navMinHeight": 55
+        },
+        "contentPadding": "16px 16px 92px"
+      }
+    },
+    {
+      "key": "375x812",
+      "lightFile": "docs\\evidence\\ui\\final-review\\dashboard-375x812-light.png",
+      "darkFile": "docs\\evidence\\ui\\final-review\\dashboard-375x812-dark.png",
+      "light": {
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "devicePixelRatio": 2,
+        "zoom": 1,
+        "theme": "light",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 375,
+          "clientWidth": 375,
+          "height": 2794
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "166.5px 166.5px",
+          "heights": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "343px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 16,
+                "y": 529,
+                "width": 343,
+                "height": 361
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 16,
+                "y": 906,
+                "width": 343,
+                "height": 470
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "none",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "flex",
+          "background": "rgb(9, 46, 39)",
+          "color": "rgb(236, 253, 245)",
+          "height": 58
+        },
+        "mobileNav": {
+          "display": "block",
+          "background": "rgb(9, 46, 39)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            55,
+            55,
+            55,
+            55,
+            55
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 265,
+            "y": 6.5,
+            "width": 44,
+            "height": 44
+          },
+          "navMinHeight": 55
+        },
+        "contentPadding": "16px 16px 92px",
+        "notificationPanel": {
+          "x": 23,
+          "y": 62,
+          "width": 340,
+          "height": 655
+        }
+      },
+      "dark": {
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "devicePixelRatio": 2,
+        "zoom": 1,
+        "theme": "dark",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 375,
+          "clientWidth": 375,
+          "height": 2794
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "166.5px 166.5px",
+          "heights": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "343px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 16,
+                "y": 529,
+                "width": 343,
+                "height": 361
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 16,
+                "y": 906,
+                "width": 343,
+                "height": 470
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "none",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "flex",
+          "background": "rgb(7, 33, 29)",
+          "color": "rgb(236, 253, 245)",
+          "height": 58
+        },
+        "mobileNav": {
+          "display": "block",
+          "background": "rgb(7, 33, 29)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            55,
+            55,
+            55,
+            55,
+            55
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 265,
+            "y": 6.5,
+            "width": 44,
+            "height": 44
+          },
+          "navMinHeight": 55
+        },
+        "contentPadding": "16px 16px 92px"
+      }
+    },
+    {
+      "key": "320x640",
+      "lightFile": "docs\\evidence\\ui\\final-review\\dashboard-320x640-light.png",
+      "darkFile": "docs\\evidence\\ui\\final-review\\dashboard-320x640-dark.png",
+      "light": {
+        "viewport": {
+          "width": 320,
+          "height": 640
+        },
+        "devicePixelRatio": 2,
+        "zoom": 1,
+        "theme": "light",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 320,
+          "clientWidth": 320,
+          "height": 2836
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "144px 144px",
+          "heights": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "296px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 12,
+                "y": 555,
+                "width": 296,
+                "height": 361
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 12,
+                "y": 932,
+                "width": 296,
+                "height": 470
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "none",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "flex",
+          "background": "rgb(9, 46, 39)",
+          "color": "rgb(236, 253, 245)",
+          "height": 58
+        },
+        "mobileNav": {
+          "display": "block",
+          "background": "rgb(9, 46, 39)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            54,
+            54,
+            54,
+            54,
+            54
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 216,
+            "y": 6.5,
+            "width": 44,
+            "height": 44
+          },
+          "navMinHeight": 54
+        },
+        "contentPadding": "12px 12px 92px",
+        "notificationPanel": {
+          "x": 20,
+          "y": 62,
+          "width": 288,
+          "height": 494
+        }
+      },
+      "dark": {
+        "viewport": {
+          "width": 320,
+          "height": 640
+        },
+        "devicePixelRatio": 2,
+        "zoom": 1,
+        "theme": "dark",
+        "horizontalOverflow": 0,
+        "scroll": {
+          "width": 320,
+          "clientWidth": 320,
+          "height": 2836
+        },
+        "greeting": "Welcome back, Kofi Asante!",
+        "kpi": {
+          "columns": "144px 144px",
+          "heights": [
+            150,
+            150,
+            150,
+            150
+          ],
+          "labels": [
+            "Total Products",
+            "Inventory Value",
+            "Sales Revenue",
+            "Low Stock Items"
+          ],
+          "values": [
+            "57",
+            "GH₵ 4.18M",
+            "GH₵ 940.4K",
+            "5"
+          ],
+          "truncatedValues": []
+        },
+        "charts": {
+          "columns": "296px",
+          "cards": [
+            {
+              "title": "Sales Trend",
+              "rect": {
+                "x": 12,
+                "y": 555,
+                "width": 296,
+                "height": 361
+              },
+              "containerType": "normal"
+            },
+            {
+              "title": "Category Distribution",
+              "rect": {
+                "x": 12,
+                "y": 932,
+                "width": 296,
+                "height": 470
+              },
+              "containerType": "inline-size"
+            }
+          ]
+        },
+        "category": {
+          "total": "57",
+          "legendCount": 8,
+          "sum": 57,
+          "names": [
+            "Laptops",
+            "Smartphones",
+            "Accessories",
+            "Audio equipment",
+            "Desktops",
+            "Monitors",
+            "Networking equipment",
+            "Storage devices"
+          ],
+          "truncatedNames": [],
+          "percentages": [
+            "9 · 15.8%",
+            "9 · 15.8%",
+            "8 · 14.0%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "7 · 12.3%",
+            "5 · 8.8%",
+            "5 · 8.8%"
+          ]
+        },
+        "sidebar": {
+          "display": "none",
+          "scrollbarWidth": "thin",
+          "activeItem": "Dashboard"
+        },
+        "mobileHeader": {
+          "display": "flex",
+          "background": "rgb(7, 33, 29)",
+          "color": "rgb(236, 253, 245)",
+          "height": 58
+        },
+        "mobileNav": {
+          "display": "block",
+          "background": "rgb(7, 33, 29)",
+          "activeColor": "rgb(110, 231, 183)",
+          "activeBackground": "rgba(16, 185, 129, 0.16)",
+          "itemHeights": [
+            54,
+            54,
+            54,
+            54,
+            54
+          ]
+        },
+        "touch": {
+          "notif": {
+            "x": 216,
+            "y": 6.5,
+            "width": 44,
+            "height": 44
+          },
+          "navMinHeight": 54
+        },
+        "contentPadding": "12px 12px 92px"
+      }
+    }
+  ],
+  "interactions": {
+    "greeting": "Welcome back, Kofi Asante!",
+    "range7": {
+      "subtitle": "Last 7 days · Daily Includes demo sales",
+      "revenue": "GH₵ 199.9K",
+      "description": "+12.1% vs previous 7 days"
+    },
+    "range90": {
+      "subtitle": "Last 90 days · Weekly Includes demo sales",
+      "revenue": "GH₵ 2.72M",
+      "description": "-3.8% vs previous 90 days"
+    },
+    "range30": {
+      "subtitle": "Last 30 days · Daily Includes demo sales",
+      "revenue": "GH₵ 940.4K",
+      "description": "-12.4% vs previous 30 days"
+    },
+    "notifications": {
+      "visible": true,
+      "count": "7",
+      "lowStockRows": 5,
+      "activityRows": 5
+    },
+    "notificationNavigation": "http://127.0.0.1:5173/inventory"
+  },
+  "files": [
+    "docs\\evidence\\ui\\final-review\\dashboard-1440x900-light.png",
+    "docs\\evidence\\ui\\final-review\\dashboard-1440x900-dark.png",
+    "docs\\evidence\\ui\\final-review\\dashboard-1920x1080-light.png",
+    "docs\\evidence\\ui\\final-review\\dashboard-1920x1080-dark.png",
+    "docs\\evidence\\ui\\final-review\\dashboard-1280x720-light.png",
+    "docs\\evidence\\ui\\final-review\\dashboard-1280x720-dark.png",
+    "docs\\evidence\\ui\\final-review\\dashboard-1024x768-light.png",
+    "docs\\evidence\\ui\\final-review\\dashboard-1024x768-dark.png",
+    "docs\\evidence\\ui\\final-review\\dashboard-768x1024-light.png",
+    "docs\\evidence\\ui\\final-review\\dashboard-768x1024-dark.png",
+    "docs\\evidence\\ui\\final-review\\dashboard-390x844-light.png",
+    "docs\\evidence\\ui\\final-review\\dashboard-390x844-dark.png",
+    "docs\\evidence\\ui\\final-review\\dashboard-375x812-light.png",
+    "docs\\evidence\\ui\\final-review\\dashboard-375x812-dark.png",
+    "docs\\evidence\\ui\\final-review\\dashboard-320x640-light.png",
+    "docs\\evidence\\ui\\final-review\\dashboard-320x640-dark.png"
+  ]
+}

@@ -65,7 +65,7 @@ export async function changePassword(actor: AuthUser, currentPassword: string, n
   if (!ok) throw new AppError(400, "INVALID_PASSWORD", "Current password is incorrect");
   if (await bcrypt.compare(newPassword, user.passwordHash)) throw new AppError(400, "SAME_PASSWORD", "New password must differ from the current password");
   const passwordHash = await bcrypt.hash(newPassword, config.bcryptSaltRounds);
-  await db.collection("users").updateOne({ _id: user._id }, { $set: { passwordHash, updatedAt: new Date() } });
+  await db.collection("users").updateOne({ _id: user._id }, { $set: { passwordHash, updatedAt: new Date() }, $inc: { tokenVersion: 1 } });
   await recordActivity("user.password_changed", actor, { type: "user", id: actor.userId, label: user.name }, {});
   return { changed: true };
 }

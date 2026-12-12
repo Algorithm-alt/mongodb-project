@@ -2,6 +2,8 @@
 import { getDb, getClient } from "../database/mongo.js";
 import { AppError } from "../middleware/error.js";
 import type { AuthUser } from "../middleware/auth.js";
+import { pagination } from "../utils/pagination.js";
+import { config } from "../config/env.js";
 
 function makeTxId() {
   const d = new Date();
@@ -26,7 +28,7 @@ async function supportsTransactions() {
   const db = getDb();
   try {
     const hello: any = await db.command({ hello: 1 });
-    return !!hello.setName;
+    return !!hello.setName || hello.msg === "isdbgrid";
   } catch {
     return false;
   }
@@ -73,6 +75,7 @@ export async function createSale(input: SaleInput, actor: AuthUser) {
     };
   });
   const subtotalPesewas = saleItems.reduce((s, i) => s + i.lineTotalPesewas, 0);
+  if (!Number.isSafeInteger(subtotalPesewas) || subtotalPesewas > 2147483647) throw new AppError(400, "VALIDATION_ERROR", "Sale exceeds the supported total");
   if (discountPesewas > subtotalPesewas) throw new AppError(400, "VALIDATION_ERROR", "Discount cannot exceed subtotal");
   const totalPesewas = subtotalPesewas - discountPesewas;
   const now = new Date();
@@ -92,7 +95,7 @@ export async function createSale(input: SaleInput, actor: AuthUser) {
   };
 
   const canTx = await supportsTransactions();
-  const allowUnsafeStandalone = process.env.ALLOW_UNSAFE_STANDALONE_SALES === "true";
+  const allowUnsafeStandalone = config.nodeEnv !== "production" && /^mongodb:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(config.mongoUri) && process.env.ALLOW_UNSAFE_STANDALONE_SALES === "true";
 
   const deductAndInsert = async (session?: any) => {
     for (const item of saleItems) {
@@ -111,7 +114,6 @@ export async function createSale(input: SaleInput, actor: AuthUser) {
         createdAt: now,
       }, { session });
     }
-    try {
       const inserted = await db.collection("sales").insertOne(saleDoc, { session });
       await db.collection("activityLogs").insertOne({
         action: "sale.created",
@@ -121,13 +123,6 @@ export async function createSale(input: SaleInput, actor: AuthUser) {
         createdAt: now,
       }, { session });
       return { _id: inserted.insertedId, ...saleDoc, transactionMode: session ? "mongodb_transaction" : "standalone_compensating_fallback" };
-    } catch (err) {
-      if (isDuplicateKey(err) && idempotencyKey) {
-        const existing = await db.collection("sales").findOne({ idempotencyKey, "createdBy.userId": new ObjectId(actor.userId) }, { session });
-        if (existing) return existing;
-      }
-      throw err;
-    }
   };
 
   if (canTx) {
@@ -136,6 +131,12 @@ export async function createSale(input: SaleInput, actor: AuthUser) {
       let result: any;
       await session.withTransaction(async () => { result = await deductAndInsert(session); });
       return result;
+    } catch (err) {
+      if (isDuplicateKey(err) && idempotencyKey) {
+        const existing = await db.collection("sales").findOne({ idempotencyKey, "createdBy.userId": new ObjectId(actor.userId) });
+        if (existing) return existing;
+      }
+      throw err;
     } finally {
       await session.endSession();
     }
@@ -148,6 +149,7 @@ export async function createSale(input: SaleInput, actor: AuthUser) {
 
   // Explicitly allowed fallback (NOT equivalent to atomic transaction).
   const deducted: { productId: ObjectId; qty: number }[] = [];
+  let persisted = false;
   try {
     for (const item of saleItems) {
       const res = await db.collection("products").findOneAndUpdate(
@@ -167,6 +169,7 @@ export async function createSale(input: SaleInput, actor: AuthUser) {
       });
     }
     const inserted = await db.collection("sales").insertOne(saleDoc);
+    persisted = true;
     await db.collection("activityLogs").insertOne({
       action: "sale.created",
       actor: { userId: new ObjectId(actor.userId), name: actor.name, role: actor.role },
@@ -176,21 +179,23 @@ export async function createSale(input: SaleInput, actor: AuthUser) {
     });
     return { _id: inserted.insertedId, ...saleDoc, transactionMode: "standalone_compensating_fallback" };
   } catch (err) {
-    if (isDuplicateKey(err) && idempotencyKey) {
-      const existing = await db.collection("sales").findOne({ idempotencyKey, "createdBy.userId": new ObjectId(actor.userId) });
-      if (existing) return existing;
-    }
+    if (persisted) throw err;
     // best-effort compensation (not atomic)
     for (const d of deducted) {
       try {
-        await db.collection("products").updateOne({ _id: d.productId }, { $inc: { stock: d.qty }, $set: { updatedAt: new Date() } });
+        const restored = await db.collection("products").findOneAndUpdate({ _id: d.productId }, { $inc: { stock: d.qty }, $set: { updatedAt: new Date() } }, { returnDocument: "after" });
+        if (!restored) throw new Error("Missing product during compensation");
         await db.collection("stockMovements").insertOne({
-          productId: d.productId, type: "adjustment", delta: d.qty, reason: `Compensation rollback for failed sale ${saleDoc.transactionId}`,
+          productId: d.productId, type: "adjustment", delta: d.qty, stockAfter: restored.stock, reason: `Compensation rollback for failed sale ${saleDoc.transactionId}`,
           saleTransactionId: saleDoc.transactionId, createdBy: { userId: new ObjectId(actor.userId), name: actor.name, role: actor.role }, createdAt: new Date(),
         } as any);
       } catch (compErr) {
         console.error("COMPENSATION_FAILED", { saleTransactionId: saleDoc.transactionId, productId: String(d.productId), compErr });
       }
+    }
+    if (isDuplicateKey(err) && idempotencyKey) {
+      const existing = await db.collection("sales").findOne({ idempotencyKey, "createdBy.userId": new ObjectId(actor.userId) });
+      if (existing) return existing;
     }
     throw err;
   }
@@ -216,5 +221,5 @@ export async function listSales(query: any) {
     db.collection("sales").find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
     db.collection("sales").countDocuments(filter),
   ]);
-  return { items, pagination: { page, limit, total, totalPages: Math.max(Math.ceil(total / limit), 1) } };
+  return { items, pagination: pagination(page, limit, total) };
 }

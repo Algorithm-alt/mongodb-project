@@ -1,6 +1,20 @@
 ﻿# PROGRESS.md - Inventra Progress Tracker
 
-Last updated: 2026-12-12 (Session 6)
+Last updated: 2026-12-12 (Session 8)
+
+## Session 8 — recovery
+- [x] Recovered changes from local 1bc761c; `npm run verify:history` passed without seeding (300 unique sales and 794 movements).
+- [x] Full-document repeatability and damaged batch rejection on isolated test DB. 59/59 Vitest, Postman 35 requests/17 assertions/0 failures, Playwright 8 widths in light/dark, lint, typecheck, production builds and audit (zero findings) passed. See `docs/testing/results.md`.
+- [x] Dashboard refinements, usable historical sale search, mobile cards, R3/R4/R13, dependency upgrade, Atlas validation and runbook, report and Part Two outline.
+- [ ] Owner action: configure `.env.atlas` privately; run `npm run atlas:check` per `docs/deployment/atlas.md`. Never use a live DB for Postman writes. Additional visual-reference features are tracked at R18.
+- [ ] Publish verified changes from local base `1bc761c` against reviewed remote `c3415d6`. Earlier session notes below are historical, not the current task list.
+
+## Session 7 — retrospective audit (2026-12-12)
+- [x] Captured 12 fresh screenshots + measurements at 1440/768/390 (`docs/evidence/ui/current-review/`); 0 horizontal overflow.
+- [x] Audited requirements R1–R14/R16–R18 with code grep; corrected R3 (missing `$ne/$nor/$not`), R4 (missing `$min/$max`), R18 (non-functional date-range select + notification bell).
+- [x] Re-verified index benchmark: 5000→428 docs examined (91.4%), 15→4 ms, SORT+COLLSCAN→FETCH+IXSCAN.
+- [x] Fixed `scripts/database/start-replica.ps1` argument quoting; verified MongoDB transactions on isolated `inventra_rs` :27018 (commit + clean rollback); stopped replica set.
+- [ ] Fix/add missing operators; make non-functional controls functional; Playwright E2E; final README/report; Atlas.
 
 ## Session 6 — completed/verified
 - [x] Backend modules: customers, reports (inventory/sales/product-performance/stock-movements + CSV), activity-logs, users, settings; services+routes+validators, RBAC; mounted in route index.
@@ -13,10 +27,10 @@ Last updated: 2026-12-12 (Session 6)
 - [x] Verified: backend typecheck PASS, frontend typecheck PASS, Vite production build PASS, vitest PASS.
 
 ## Next Action
-1. [x] Reviewed diff (no secrets), committed `793f7de` (feat: management modules, tests, Postman).
-2. [x] Synced via `scripts/git-sync-sha256.ps1`; remote `main` = `da20b48` (verified via `git ls-remote`).
-3. Pending: Playwright E2E/responsive suite; safe dependency upgrades; Atlas (blocked on user); final README/report polish.
-4. Continuation point: start with Playwright E2E/responsive coverage of new pages (customers/reports/activity/users/settings), then dependency upgrade assessment, then final report/README.
+1. Add missing operators (`$ne/$nor/$not/$min/$max`) and make dashboard date-range select + notification bell functional (or remove them).
+2. Build Playwright E2E/responsive suite; add sales history seeding for meaningful analytics.
+3. Safe dependency upgrade assessment; final README/report; Atlas when credentials available.
+4. Continuation point: close R3/R4/R18 gaps, then final documentation pass.
 
 ## Earlier status (Session 2-4)
 

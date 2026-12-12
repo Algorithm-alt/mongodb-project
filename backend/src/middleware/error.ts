@@ -25,7 +25,9 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   if (err && typeof err === "object" && "code" in err && (err as { code: number }).code === 11000) {
     return res.status(409).json({ error: { code: "DUPLICATE_KEY", message: "A record with this value already exists." } });
   }
-  console.error("Unhandled error:", err);
-  const message = err instanceof Error ? err.message : "Internal server error";
-  return res.status(500).json({ error: { code: "INTERNAL_ERROR", message } });
+  if (err instanceof Error && "status" in err && (err.status === 400 || err.status === 413)) {
+    return res.status(err.status).json({ error: { code: "INVALID_BODY", message: "Malformed or oversized request" } });
+  }
+  console.error("Unhandled error:", err instanceof Error ? err.name : "Unknown");
+  return res.status(500).json({ error: { code: "INTERNAL_ERROR", message: "Internal server error" } });
 }

@@ -5,8 +5,8 @@ async function check(name, vp) {
   const ctx = await browser.newContext({ viewport: vp });
   const page = await ctx.newPage();
   await page.goto('http://localhost:5173/login', { waitUntil: 'networkidle' });
-  await page.fill('#email', 'admin@inventra.local');
-  await page.fill('#password', 'ChangeMe123!');
+  await page.fill('#email', process.env.SEED_ADMIN_EMAIL);
+  await page.fill('#password', process.env.SEED_ADMIN_PASSWORD);
   await page.click('button[type="submit"]');
   await page.waitForURL((u)=>!u.toString().includes('/login'), {timeout:15000});
   await page.waitForLoadState('networkidle').catch(()=>{});

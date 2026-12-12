@@ -41,6 +41,5 @@ export async function checkDatabaseHealth() {
   return {
     ok: ping.ok === 1,
     dbName: database.databaseName,
-    uriHost: new URL(config.mongoUri.replace("mongodb+srv://", "https://").replace("mongodb://", "http://")).host,
   };
 }

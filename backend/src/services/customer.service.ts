@@ -1,4 +1,5 @@
 import { ObjectId, type Filter } from "mongodb";
+import { pagination } from "../utils/pagination.js";
 import { getDb } from "../database/mongo.js";
 import { AppError } from "../middleware/error.js";
 import type { AuthUser } from "../middleware/auth.js";
@@ -29,7 +30,7 @@ export async function listCustomers(query: any) {
     db.collection("customers").find(filter).sort({ createdAt: -1, _id: 1 }).skip(skip).limit(limit).toArray(),
     db.collection("customers").countDocuments(filter),
   ]);
-  return { items, pagination: { page, limit, total, totalPages: Math.max(Math.ceil(total / limit), 1) } };
+  return { items, pagination: pagination(page, limit, total) };
 }
 
 export async function getCustomerById(id: string) {
@@ -41,7 +42,7 @@ export async function getCustomerById(id: string) {
   const matchers: any[] = [];
   if (customer.email) matchers.push({ "customer.email": new RegExp(`^${escapeRegex(customer.email)}$`, "i") });
   if (customer.name) matchers.push({ "customer.name": new RegExp(`^${escapeRegex(customer.name)}$`, "i") });
-  const saleFilter = matchers.length ? { status: "completed", $or: matchers } : { _id: null };
+  const saleFilter = matchers.length ? { status: "completed", $or: matchers } : { _id: { $in: [] } };
 
   const [purchaseHistory, statsAgg] = await Promise.all([
     db.collection("sales").find(saleFilter).sort({ createdAt: -1 }).limit(50).toArray(),

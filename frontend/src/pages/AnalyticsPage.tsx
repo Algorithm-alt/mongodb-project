@@ -52,7 +52,7 @@ export function AnalyticsPage() {
             {cats.length ? <ResponsiveContainer><PieChart><Pie data={cats} dataKey="count" nameKey="name" innerRadius={65} outerRadius={95} paddingAngle={3}>{cats.map((_:any,i:number)=><Cell key={i} fill={COLORS[i%COLORS.length]} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer> : <div className="muted" style={{padding:40,textAlign:"center"}}>No category data.</div>}
           </div>
           <div style={{display:"grid", gap:8}}>
-            {cats.slice(0,6).map((c:any,i:number)=>(<div key={c.name} style={{display:"flex",justifyContent:"space-between",fontSize:13}}><span style={{display:"flex",alignItems:"center",gap:8}}><span style={{width:8,height:8,borderRadius:999,background:COLORS[i%COLORS.length]}}/>{c.name}</span><span className="muted">{c.count} items · {formatGhs(Math.round(c.value*100))}</span></div>))}
+            {cats.map((c:any,i:number)=>(<div className="category-detail" key={c.name}><span style={{display:"flex",alignItems:"center",gap:8}}><span className="legend-dot" style={{background:COLORS[i%COLORS.length]}}/>{c.name}</span><span className="muted">{c.count} items · {formatGhs(Math.round(c.value*100))}</span></div>))}
           </div>
         </div>
       </div>

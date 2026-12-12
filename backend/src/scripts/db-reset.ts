@@ -3,9 +3,7 @@ import { config, assertAllowedDbName } from "../config/env.js";
 
 async function main() {
   const dbName = assertAllowedDbName(config.mongoDbName);
-  if (dbName === "inventra_benchmark_db") {
-    // allow reset for benchmark too, but be explicit
-  }
+  if (process.env.CONFIRM_RESET_DB !== dbName || !config.mongoUri.startsWith("mongodb://127.0.0.1:")) throw new Error("Local reset requires CONFIRM_RESET_DB matching the target");
   const db = await connectToDatabase();
   const collections = await db.listCollections({}, { nameOnly: true }).toArray();
   for (const c of collections) {

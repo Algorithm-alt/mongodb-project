@@ -1,0 +1,329 @@
+{
+  "generatedAt": "2026-12-12T10:30:08.089Z",
+  "base": "http://127.0.0.1:5173",
+  "desktop": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "sidebar": {
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 900,
+        "docTop": 0
+      },
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "rect": {
+        "x": 240,
+        "y": 0,
+        "width": 1200,
+        "height": 64,
+        "docTop": 0
+      },
+      "display": "flex",
+      "heightVar": "64px"
+    },
+    "welcome": {
+      "rect": {
+        "x": 264,
+        "y": 90,
+        "width": 462.6,
+        "height": 35,
+        "docTop": 90
+      },
+      "style": {
+        "fontSize": "26px",
+        "fontWeight": "700",
+        "lineHeight": "normal",
+        "letterSpacing": "-0.52px"
+      }
+    },
+    "kpiGrid": {
+      "rect": {
+        "x": 264,
+        "y": 164,
+        "width": 1152,
+        "height": 130.9,
+        "docTop": 164
+      },
+      "columns": "276px 276px 276px 276px",
+      "gap": "16px"
+    },
+    "kpiCards": [
+      {
+        "rect": {
+          "x": 264,
+          "y": 164,
+          "width": 276,
+          "height": 130.9,
+          "docTop": 164
+        },
+        "label": "Total Products",
+        "value": "57"
+      },
+      {
+        "rect": {
+          "x": 556,
+          "y": 164,
+          "width": 276,
+          "height": 130.9,
+          "docTop": 164
+        },
+        "label": "Inventory Value",
+        "value": "GH₵ 4.18M"
+      },
+      {
+        "rect": {
+          "x": 848,
+          "y": 164,
+          "width": 276,
+          "height": 130.9,
+          "docTop": 164
+        },
+        "label": "Sales Revenue",
+        "value": "GH₵ 4,873.45"
+      },
+      {
+        "rect": {
+          "x": 1140,
+          "y": 164,
+          "width": 276,
+          "height": 130.9,
+          "docTop": 164
+        },
+        "label": "Low Stock Items",
+        "value": "5"
+      }
+    ],
+    "analyticsRow": {
+      "rect": {
+        "x": 264,
+        "y": 310.9,
+        "width": 1152,
+        "height": 575,
+        "docTop": 310.9
+      },
+      "columns": "916px 220px",
+      "gap": "16px"
+    },
+    "charts": [
+      {
+        "rect": {
+          "x": 264,
+          "y": 310.9,
+          "width": 547,
+          "height": 299,
+          "docTop": 310.9
+        },
+        "title": "Sales Trend"
+      },
+      {
+        "rect": {
+          "x": 827,
+          "y": 310.9,
+          "width": 353,
+          "height": 299,
+          "docTop": 310.9
+        },
+        "title": "Category Distribution"
+      }
+    ],
+    "insights": {
+      "rect": {
+        "x": 1196,
+        "y": 310.9,
+        "width": 220,
+        "height": 296.4,
+        "docTop": 310.9
+      }
+    },
+    "listCards": [
+      {
+        "rect": {
+          "x": 264,
+          "y": 625.9,
+          "width": 450,
+          "height": 260,
+          "docTop": 625.9
+        },
+        "title": "Low Stock Alerts"
+      },
+      {
+        "rect": {
+          "x": 730,
+          "y": 625.9,
+          "width": 450,
+          "height": 260,
+          "docTop": 625.9
+        },
+        "title": "Recent Activity"
+      }
+    ],
+    "recentProducts": {
+      "rect": {
+        "x": 264,
+        "y": 901.9,
+        "width": 1152,
+        "height": 419,
+        "docTop": 901.9
+      },
+      "docTop": 901.9,
+      "headingDocTop": 918.9
+    },
+    "sectionOrder": [
+      "Sales Trend",
+      "Category Distribution",
+      "Low Stock Alerts",
+      "Recent Activity",
+      "Insights",
+      "Recent Products"
+    ],
+    "content": {
+      "rect": {
+        "x": 240,
+        "y": 64,
+        "width": 1200,
+        "height": 1280.9,
+        "docTop": 64
+      },
+      "padding": "24px",
+      "maxWidth": "1920px"
+    },
+    "document": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "horizontalOverflow": 0,
+      "scrollHeight": 1345
+    },
+    "dashboardGap": "16px",
+    "cssVars": {
+      "sidebarWidth": "240px",
+      "headerHeight": "64px",
+      "contentPadding": "24px"
+    },
+    "/products": {
+      "overflow": 0,
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    "/inventory": {
+      "overflow": 0,
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    "/sales": {
+      "overflow": 0,
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    "/analytics": {
+      "overflow": 0,
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    },
+    "darkTheme": "dark"
+  },
+  "mobile": {
+    "dashboard": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sidebarDisplay": "none",
+      "topbarDisplay": "none",
+      "mobileTopbarDisplay": "flex",
+      "mobileNavDisplay": "block",
+      "mobileNavRect": {
+        "width": 390,
+        "height": 72,
+        "x": 0,
+        "y": 772
+      },
+      "mobileNavColumns": "71.5938px 71.5938px 71.6094px 71.5938px 71.5938px",
+      "mobileNavLabels": [
+        "Dashboard",
+        "Products",
+        "Inventory",
+        "Sales",
+        "More"
+      ],
+      "kpiColumns": "173px 173px",
+      "contentPadding": "16px 16px 92px",
+      "horizontalOverflow": 0,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "routes": {
+      "/products": {
+        "overflow": 0,
+        "scrollWidth": 390,
+        "clientWidth": 390
+      },
+      "/products/new": {
+        "overflow": 0,
+        "scrollWidth": 390,
+        "clientWidth": 390
+      },
+      "/sales": {
+        "overflow": 0,
+        "scrollWidth": 390,
+        "clientWidth": 390
+      }
+    }
+  },
+  "tablet": {
+    "dashboard": {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "sidebarDisplay": "none",
+      "topbarDisplay": "none",
+      "mobileTopbarDisplay": "flex",
+      "mobileNavDisplay": "block",
+      "mobileNavRect": {
+        "width": 768,
+        "height": 72,
+        "x": 0,
+        "y": 952
+      },
+      "mobileNavColumns": "147.188px 147.203px 147.203px 147.203px 147.188px",
+      "mobileNavLabels": [
+        "Dashboard",
+        "Products",
+        "Inventory",
+        "Sales",
+        "More"
+      ],
+      "kpiColumns": "360px 360px",
+      "contentPadding": "16px 16px 92px",
+      "horizontalOverflow": 0,
+      "scrollWidth": 768,
+      "clientWidth": 768
+    },
+    "overflow": {
+      "overflow": 0,
+      "scrollWidth": 768,
+      "clientWidth": 768
+    }
+  },
+  "files": [
+    "docs\\evidence\\ui\\current-review\\01-login-desktop.png",
+    "docs\\evidence\\ui\\current-review\\02-dashboard-desktop.png",
+    "docs\\evidence\\ui\\current-review\\03-products-desktop.png",
+    "docs\\evidence\\ui\\current-review\\04-inventory-desktop.png",
+    "docs\\evidence\\ui\\current-review\\05-sales-desktop.png",
+    "docs\\evidence\\ui\\current-review\\06-analytics-desktop.png",
+    "docs\\evidence\\ui\\current-review\\07-dashboard-desktop-dark.png",
+    "docs\\evidence\\ui\\current-review\\08-dashboard-mobile.png",
+    "docs\\evidence\\ui\\current-review\\09-products-mobile.png",
+    "docs\\evidence\\ui\\current-review\\10-product-form-mobile.png",
+    "docs\\evidence\\ui\\current-review\\11-sales-mobile.png",
+    "docs\\evidence\\ui\\current-review\\12-dashboard-tablet.png"
+  ]
+}

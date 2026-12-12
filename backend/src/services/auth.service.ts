@@ -8,14 +8,14 @@ import type { AuthUser, Role } from "../middleware/auth.js";
 
 export async function login(email: string, password: string) {
   const db = getDb();
-  const user = await db.collection("users").findOne<{ _id: ObjectId; email: string; passwordHash: string; name: string; role: Role; isActive: boolean }>({ email: email.toLowerCase() });
+  const user = await db.collection("users").findOne<{ _id: ObjectId; email: string; passwordHash: string; name: string; role: Role; isActive: boolean; tokenVersion?: number }>({ email: email.toLowerCase() });
   if (!user || !user.isActive) throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password");
   const ok = await bcrypt.compare(password, user.passwordHash);
   if (!ok) throw new AppError(401, "INVALID_CREDENTIALS", "Invalid email or password");
   const payload: AuthUser = { userId: String(user._id), email: user.email, name: user.name, role: user.role };
   const secret: Secret = config.jwtSecret;
   const options: SignOptions = { expiresIn: config.jwtExpiresIn as SignOptions["expiresIn"] };
-  const token = jwt.sign(payload, secret, options);
+  const token = jwt.sign({ ...payload, version: user.tokenVersion ?? 0 }, secret, options);
   await db.collection("activityLogs").insertOne({
     action: "auth.login",
     actor: { userId: user._id, name: user.name, role: user.role },

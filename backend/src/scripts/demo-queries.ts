@@ -1,20 +1,22 @@
-﻿import { ObjectId } from "mongodb";
-import { connectToDatabase, closeDatabase, getDb } from "../database/mongo.js";
+﻿import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { connectToDatabase, closeDatabase } from "../database/mongo.js";
 import { ensureCollectionsAndIndexes } from "../database/init.js";
 import { assertAllowedDbName, config } from "../config/env.js";
 
 function banner(title: string) { console.log("\n" + "=".repeat(80)); console.log(title); console.log("=".repeat(80)); }
 
 async function main() {
-  const dbName = assertAllowedDbName(process.env.DEMO_DB_NAME || config.mongoDbName);
-  process.env.MONGODB_DB_NAME = dbName; // ensure guard-consistent for this run
+  assertAllowedDbName(config.mongoDbName);
+  if (process.env.DEMO_DB_NAME && process.env.DEMO_DB_NAME !== config.mongoDbName) throw new Error("Set MONGODB_DB_NAME to the intended demo database");
   const db = await connectToDatabase();
-  await ensureCollectionsAndIndexes(db);
+  if (db.databaseName !== "inventra_db") await ensureCollectionsAndIndexes(db);
   console.log("Demo DB:", db.databaseName);
 
   const products = db.collection("products");
   const sales = db.collection("sales");
-  const demoTag = `demo-${Date.now()}`;
+  const demoTag = `demo-${randomUUID()}`;
+  try {
 
   banner("INSERT: insertOne / insertMany");
   const one = await products.insertOne({ sku:`DEMO-ONE-${Date.now()}`, name:"Demo One", category:"Accessories", brand:"DemoBrand", description:"demo", pricePesewas:12345, stock:10, reorderLevel:2, supplier:{name:"Demo Supplier",location:"Accra"}, tags:["demo",demoTag], images:[], isActive:true, createdAt:new Date(), updatedAt:new Date() });
@@ -38,17 +40,30 @@ async function main() {
       { stock: { $gt: 0 } },
       { category: { $in: ["Accessories","Laptops"] } },
       { brand: { $nin: ["Nope"] } },
-      { tags: { $all: ["demo"] } },
+      { tags: { $all: ["demo", demoTag] } },
+      { "supplier.location": { $eq: "Accra" } },
+      { stock: { $ne: 1 } },
+      { pricePesewas: { $not: { $lt: 5000 } } },
+      { $nor: [{ isActive: false }, { stock: 0 }] },
       { $or: [{ name: { $regex: rx } }, { sku: { $regex: rx } }] },
     ]
   }, { projection:{sku:1,name:1,pricePesewas:1,stock:1,_id:0} }).limit(5).toArray();
   console.log(complex);
+  assert.equal(complex.length, 2);
+  const [prices] = await products.aggregate([
+    { $match: { tags: demoTag } },
+    { $group: { _id: null, min: { $min: "$pricePesewas" }, max: { $max: "$pricePesewas" }, average: { $avg: "$pricePesewas" } } },
+  ]).toArray();
+  assert.deepEqual([prices.min, prices.max, prices.average], [5000, 12345, 8115]);
+  console.log("Prices (pesewas)", prices);
 
   banner("UPDATE: updateOne/updateMany + $set/$inc/$mul/$unset/$push/$pull/$addToSet");
   console.log(await products.updateOne({ _id: one.insertedId }, { $set: { description: "updated demo" }, $inc: { stock: 2 }, $addToSet: { tags: "updated" } }));
   console.log(await products.updateOne({ _id: one.insertedId }, { $addToSet: { tags: "demo" } }));
-  console.log(await products.updateMany({ tags: demoTag }, { $mul: { pricePesewas: 1 } }));
-  console.log(await products.updateOne({ _id: one.insertedId }, { $set: { description: "demo after unset-demo" }, $pull: { tags: "updated" } }));
+  console.log(await products.updateMany({ tags: demoTag }, { $mul: { pricePesewas: 2 } }));
+  const tagged = db.collection<{ tags: string[]; review?: boolean }>("products");
+  await tagged.updateOne({ _id: one.insertedId }, { $set: { review: true }, $push: { tags: "reviewed" } });
+  console.log(await tagged.updateOne({ _id: one.insertedId }, { $unset: { review: "" }, $pull: { tags: "updated" } }));
   console.log(await products.findOne({ _id: one.insertedId }, { projection:{sku:1,stock:1,tags:1,description:1,_id:0} }));
 
   banner("REPLACE ONE");
@@ -59,8 +74,8 @@ async function main() {
   const pipeline = [
     { $match: { status: "completed" } },
     { $unwind: "$items" },
-    { $group: { _id: "$items.category", revenuePesewas: { $sum: "$items.lineTotalPesewas" }, units: { $sum: "$items.quantity" }, avgLinePesewas: { $avg: "$items.lineTotalPesewas" }, orders: { $sum: 1 } } },
-    { $project: { category: "$_id", _id: 0, revenuePesewas:1, units:1, avgLinePesewas:{ $round:["$avgLinePesewas",0] }, orders:1 } },
+    { $group: { _id: "$items.category", revenuePesewas: { $sum: "$items.lineTotalPesewas" }, units: { $sum: "$items.quantity" }, avgLinePesewas: { $avg: "$items.lineTotalPesewas" }, orders: { $addToSet: "$_id" } } },
+    { $project: { category: "$_id", _id: 0, revenuePesewas:1, units:1, avgLinePesewas:{ $round:["$avgLinePesewas",0] }, orders:{ $size:"$orders" } } },
     { $sort: { revenuePesewas: -1 } },
     { $limit: 5 }
   ];
@@ -83,7 +98,9 @@ async function main() {
     ], { ordered: false });
     console.log({ insertedCount: unordered.insertedCount });
   } catch (e:any) {
-    console.log("unordered bulkWrite error captured (expected duplicate):", { code: e.code, message: e.message, resultInserted: e.result?.result?.nInserted });
+    assert.equal(e.code, 11000);
+    assert.equal(e.result.insertedCount, 1);
+    console.log("Expected duplicate", e.code, "other inserts", e.result.insertedCount);
   }
 
   banner("CURSOR DEMO (batchSize/hasNext/next)");
@@ -97,11 +114,16 @@ async function main() {
   await cursor.close();
 
   banner("DELETE: deleteOne/deleteMany (cleanup demo docs only)");
+  assert.equal((await products.deleteOne({ _id: one.insertedId, tags: demoTag })).deletedCount, 1);
+  assert.equal((await products.bulkWrite([{ deleteMany: { filter: { tags: { $all: [demoTag, "bulk"] } } } }])).deletedCount, 2);
+  } finally {
   const delMany = await products.deleteMany({ tags: demoTag });
   console.log("deleteMany deletedCount:", delMany.deletedCount);
   // cleanup replaced doc may have different tag set? ensure by sku pattern not necessary (tagged)
   const leftover = await products.countDocuments({ tags: demoTag });
   console.log("leftover demo docs:", leftover);
+  assert.equal(leftover, 0);
+  }
 
   await closeDatabase();
   console.log("Demo complete.");

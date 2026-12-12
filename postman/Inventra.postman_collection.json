@@ -12,7 +12,7 @@
     { "key": "baseUrl", "value": "http://localhost:4000" },
     { "key": "token", "value": "" },
     { "key": "adminEmail", "value": "admin@inventra.local" },
-    { "key": "adminPassword", "value": "ChangeMe123!" },
+    { "key": "adminPassword", "value": "" },
     { "key": "productId", "value": "" },
     { "key": "customerId", "value": "" },
     { "key": "userId", "value": "" }
@@ -68,6 +68,11 @@
               }
             }
           ]
+        },
+        {
+          "name": "Reject invalid dashboard range",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/v1/analytics/dashboard?range=8" },
+          "event": [{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Invalid range rejected', () => pm.response.to.have.status(400));"]}}]
         },
         {
           "name": "Current user",
@@ -391,11 +396,12 @@
     },
     {
       "name": "Cleanup",
-      "description": "Run last. Removes the records created by this collection.",
+      "description": "Use a disposable test server. The sold product must be retained for history.",
       "item": [
         {
-          "name": "Delete product",
-          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/v1/products/{{productId}}" }
+          "name": "Reject deletion of sold product",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/v1/products/{{productId}}" },
+          "event": [{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Protect sales references', () => pm.response.to.have.status(409));"]}}]
         },
         {
           "name": "Delete customer",

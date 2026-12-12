@@ -1,0 +1,16 @@
+# Part Two — Security in NoSQL MongoDB: research outline
+
+**Question:** How do controls at different layers protect a document database when many business users share a single application connection?
+
+1. **NoSQL context.** Document stores use flexible nested structures and arrays. Compare embedded product snapshots to normalized references. Flexibility shifts some integrity checks to schema rules and application validation. A unique index does not validate arithmetic or authorize callers.
+2. **Threats and assets.** Distinguish unauthorized access to customer information, unauthorized modification of quantities, resource exhaustion, exposed secrets, malicious query structure and dependency compromise. Consider confidentiality, integrity, availability and evidence preservation separately.
+3. **Authors and proposals.** Ron, Shulman-Peleg and Bronshtein discuss NoSQL injection and the need for explicit input handling. Compare the OWASP Foundation's validation guidance with MongoDB's deployment checklist: request validation limits what an application will ask; authentication, roles and network controls limit who can access the database. Grassi, Garcia and Fenton's NIST digital identity guidance provides a historical basis for rate limiting and verifier protection; consult the current revision for deployment policy.
+4. **Inventra case study.** Zod, simple scalar query parsing, escaped regular expressions, field allowlists, body limits, rate limits, server-side role checks and selective event projections address distinct risks. Passwords are salted bcrypt **hashes**, not encrypted passwords. JWT signatures provide integrity, not confidentiality. Password changes invalidate older app tokens. Client logout removes cached state; a copied bearer remains usable until revoked or expired. Bearer headers avoid ambient-cookie authentication but browser storage remains exposed to script compromise. A cookie-based redesign would require an explicit CSRF strategy.
+5. **Open challenges.** A compromised app account may exceed one cashier's authority. Constrain database roles and network access, isolate credentials, monitor anomalous changes and test revocation. Local loopback is not proof of TLS or disk encryption. Verify TLS certificates and at-rest controls separately on Atlas, and test backup restoration. MongoDB transaction support and key rotation require operational tests beyond dependency scanning. Evaluate proposals with rejected access, data minimization, concurrency and recovery tests, recording residual risks.
+
+## Sources for the literature review
+
+- Aviv Ron, Alexandra Shulman-Peleg and Emanuel Bronshtein, [*No SQL, No Injection? Examining NoSQL Security*](https://arxiv.org/abs/1506.04082), 2015 preprint.
+- Paul A. Grassi, Michael E. Garcia and James L. Fenton, [NIST SP 800-63-3, *Digital Identity Guidelines*](https://doi.org/10.6028/NIST.SP.800-63-3); see [current NIST authentication guidance](https://pages.nist.gov/800-63-4/sp800-63b.html).
+- OWASP Foundation, [NoSQL Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/NoSQL_Security_Cheat_Sheet.html) and [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+- MongoDB, [Security Checklist](https://www.mongodb.com/docs/manual/administration/security-checklist/).

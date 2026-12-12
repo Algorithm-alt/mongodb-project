@@ -46,7 +46,7 @@ export function ProductFormPage({ mode }: { mode: "create"|"edit" }) {
     if (!form.supplierName.trim() || !form.supplierLocation.trim()) return setErr("Supplier name and location are required.");
     const payload:any = {
       sku: form.sku.trim(), name: form.name.trim(), category: form.category, brand: form.brand.trim(), description: form.description.trim(),
-      pricePesewas, stock: Number(form.stock), reorderLevel: Number(form.reorderLevel),
+      pricePesewas, ...(mode === "create" ? {stock: Number(form.stock)} : {}), reorderLevel: Number(form.reorderLevel),
       supplier: { name: form.supplierName.trim(), location: form.supplierLocation.trim(), contact: form.supplierContact.trim() || null },
       tags: form.tags.split(",").map(s=>s.trim()).filter(Boolean),
       images: form.imageUrl.trim() ? [form.imageUrl.trim()] : [],
@@ -87,7 +87,7 @@ export function ProductFormPage({ mode }: { mode: "create"|"edit" }) {
             <div className="panel-header"><div><h2 className="panel-title">Pricing & stock</h2><div className="panel-sub">Money is stored safely as integer pesewas.</div></div></div>
             <div className="form-row">
               <div className="field"><label className="label">Price (GHS) *</label><input className="input" type="number" min="0" step="0.01" value={form.priceGhs} onChange={e=>set("priceGhs",e.target.value)} placeholder="0.00" required /></div>
-              <div className="field"><label className="label">Stock quantity *</label><input className="input" type="number" min="0" step="1" value={form.stock} onChange={e=>set("stock",e.target.value)} required /></div>
+              <div className="field"><label className="label" htmlFor="stock">Stock quantity</label><input id="stock" className="input" type="number" min="0" step="1" readOnly={mode !== "create"} value={form.stock} onChange={e=>set("stock",e.target.value)} required />{mode !== "create" && <div className="help">Use Inventory to adjust stock with a reason.</div>}</div>
             </div>
             <div className="form-row">
               <div className="field"><label className="label">Reorder level *</label><input className="input" type="number" min="0" step="1" value={form.reorderLevel} onChange={e=>set("reorderLevel",e.target.value)} required /><div className="help">Low-stock alerts trigger at or below this level.</div></div>

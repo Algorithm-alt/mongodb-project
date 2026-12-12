@@ -5,6 +5,7 @@ import { ObjectId, type Db } from "mongodb";
 import { createApp } from "../src/app.js";
 import { connectToDatabase, closeDatabase } from "../src/database/mongo.js";
 import { ensureCollectionsAndIndexes } from "../src/database/init.js";
+import { assertAtlasUri, assertAllowedDbName, config } from "../src/config/env.js";
 
 const app = createApp();
 let db: Db;
@@ -51,6 +52,7 @@ async function stockOf(key: string) {
 }
 
 beforeAll(async () => {
+  expect(config.mongoUri).toBe("mongodb://127.0.0.1:27017");
   db = await connectToDatabase();
   if (db.databaseName !== "inventra_test_db") {
     throw new Error(`Refusing to run tests against "${db.databaseName}"`);
@@ -91,8 +93,29 @@ beforeAll(async () => {
 }, 90000);
 
 afterAll(async () => {
-  try { await db.dropDatabase(); } finally { await closeDatabase(); }
+  try { if (db?.databaseName === "inventra_test_db") await db.dropDatabase(); } finally { await closeDatabase(); }
 }, 60000);
+
+describe("safety boundaries", () => {
+  it("rejects unrelated database names and unverified Atlas TLS", () => {
+    expect(() => assertAllowedDbName("outside_allowlist")).toThrow();
+    const uri = "mongodb+srv://example:placeholder@cluster.example.mongodb.net/inventra_db";
+    expect(() => assertAtlasUri(uri)).not.toThrow();
+    for (const value of ["?tls=false", "?tlsInsecure=true", "?tlsAllowInvalidCertificates=true"]) expect(() => assertAtlasUri(uri + value)).toThrow();
+    expect(() => assertAtlasUri(uri.replace(".net", ".net.example.org"))).toThrow();
+  });
+  it("rejects nested filters and ambiguous page offsets", async () => {
+    for (const query of ["category[nested]=1", "page=1.5", "limit=0", "brand=A&brand=B"]) {
+      await request(app).get(`/api/v1/products?${query}`).set(bearer("admin")).expect(400);
+    }
+  });
+  it("patches only supplied fields and routes quantity changes through Inventory", async () => {
+    const path = `/api/v1/products/${productIds.inactive}`;
+    const res = await request(app).patch(path).set(bearer("manager")).send({ name: "Still inactive" }).expect(200);
+    expect(res.body.data).toMatchObject({ isActive: false, tags: ["test"], description: "Test product description", reorderLevel: 2 });
+    await request(app).patch(path).set(bearer("manager")).send({ stock: 42 }).expect(400);
+  });
+});
 
 describe("auth & RBAC", () => {
   it("rejects unauthenticated access", async () => {
@@ -272,6 +295,56 @@ describe("sales", () => {
   });
 });
 
+describe("concurrency and analytics", () => {
+  it("deducts once on simultaneous retries and protects product history", async () => {
+    const before = await stockOf("idem");
+    const sale = () => request(app).post("/api/v1/sales").set(bearer("sales")).send({ items: [{ productId: productIds.idem, quantity: 1 }], paymentMethod: "cash", idempotencyKey: "parallel-retry" });
+    const [a,b] = await Promise.all([sale(), sale()]);
+    expect([a.status,b.status]).toEqual([201,201]);
+    expect(a.body.data.transactionId).toBe(b.body.data.transactionId);
+    expect(await stockOf("idem")).toBe(before - 1);
+    await request(app).delete(`/api/v1/products/${productIds.idem}`).set(bearer("admin")).expect(409);
+  });
+  it("allows only one simultaneous purchase of the last unit", async () => {
+    const buy = () => request(app).post("/api/v1/sales").set(bearer("sales")).send({ items: [{ productId: productIds.oversell, quantity: 1 }], paymentMethod: "cash" });
+    const results = await Promise.all([buy(), buy()]);
+    expect(results.map(r => r.status).sort()).toEqual([201,409]);
+    expect(await stockOf("oversell")).toBe(0);
+  });
+  it.each([7,30,90])("reconciles the %i day chart to persisted sales", async days => {
+    const { body: { data } } = await request(app).get(`/api/v1/analytics/dashboard?range=${days}`).set(bearer("viewer")).expect(200);
+    const stored = await db.collection("sales").find({status:"completed"}).toArray();
+    expect(data.range.days).toBe(days);
+    expect(data.range.revenuePesewas).toBe(stored.reduce((n,s) => n + s.totalPesewas, 0));
+    expect(data.range.includesDemo).toBe(false);
+    for (const key of ["orders", "units", "revenuePesewas"]) expect(data.charts.salesRange.reduce((n:number,row:any) => n+row[key],0)).toBe(data.range[key]);
+    expect(data.charts.categoryDist.reduce((n:number,c:any) => n+c.count,0)).toBe(data.kpis.totalProducts);
+  });
+  it("protects notifications and omits restricted log details", async () => {
+    await request(app).get("/api/v1/analytics/dashboard?range=8").set(bearer("viewer")).expect(400);
+    await request(app).get("/api/v1/analytics/notifications").expect(401);
+    const { body: { data } } = await request(app).get("/api/v1/analytics/notifications").set(bearer("viewer")).expect(200);
+    expect(data.counts.total).toBeGreaterThan(0);
+    expect(data.activity.length).toBeGreaterThan(0);
+    for (const row of data.activity) {
+      expect(row.actor).toBeUndefined(); expect(row.details).toBeUndefined(); expect(row.action).not.toMatch(/^auth/);
+    }
+  });
+  it("paginates tied timestamps without omissions or duplicates", async () => {
+    const createdAt = new Date();
+    await db.collection("activityLogs").insertMany(Array.from({length:4}, () => ({ action: "cursor.test", createdAt })));
+    const path = "/api/v1/activity-logs?action=cursor.test&limit=2";
+    const get = (suffix:string) => request(app).get(path+suffix).set(bearer("manager"));
+    const first = (await get("").expect(200)).body;
+    expect(first.pagination).toMatchObject({prev:null, next:2, pageSize:2, totalPages:2});
+    const second = (await get(`&cursor=${first.pagination.nextCursor}`).expect(200)).body;
+    expect(second.pagination.nextCursor).toBeNull();
+    expect(new Set([...first.data,...second.data].map(r=>r._id)).size).toBe(4);
+    expect(second.data).toEqual((await get("&page=2")).body.data);
+    await get("&cursor=invalid").expect(400);
+  });
+});
+
 describe("customers", () => {
   let customerId = "";
 
@@ -377,6 +450,7 @@ describe("settings", () => {
     const change = await request(app).post("/api/v1/settings/password").set(bearer("sales")).send({ currentPassword: PASSWORD, newPassword: "BrandNew123!" });
     expect(change.status).toBe(200);
     const login = await request(app).post("/api/v1/auth/login").send({ email: seedUsers.sales.email, password: "BrandNew123!" });
+    await request(app).get("/api/v1/auth/me").set(bearer("sales")).expect(401);
     expect(login.status).toBe(200);
   });
 });

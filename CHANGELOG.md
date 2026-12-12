@@ -1,5 +1,11 @@
 # CHANGELOG.md — Inventra
 
+## 2026-12-12 — Recovery and final review
+- Reconciled 300 fictional sales and added a read-only verifier, non-destructive repeat seeding and isolated idempotency tests.
+- Added daily/weekly dashboard filters, notification summaries, full category lists, mobile cards, server-side sales search and pagination, and responsive Playwright checks.
+- Added cursor API, query/aggregation assertions, sparse-update protection, password invalidation, concurrent retry compensation and deletion guards. Upgraded MongoDB, Zod, Vitest and Playwright; npm audit returned zero findings.
+- Added a disposable Postman runner, Atlas preflight and private setup instructions, report, research outline, test evidence and guarded Git synchronization.
+
 ## [Unreleased] - 2026-12-11
 ### Added
 - Project workspace initialized with persistent memory files (AGENTS.md, HISTORY.md, PROGRESS.md, DECISIONS.md, REQUIREMENTS.md, DESIGN_SYSTEM.md).
@@ -18,6 +24,10 @@
 - Refined brand logo, app shell (profile menu, theme toggle, mobile topbar, MongoDB badge) and responsive CSS.
 - Fixed sidebar logo contrast on dark sidebar.
 - Recorded index-benchmark and MongoDB-demo evidence docs.
+- Added retrospective UI audit: 12 fresh screenshots + measurements at 1440/768/390 in `docs/evidence/ui/current-review/` (new `scripts/audit-ui.mjs`); 0 horizontal overflow.
+- Verified atomic sales on an isolated replica set (`inventra_rs`, port 27018): `transactionMode=mongodb_transaction`, commit + clean oversell rollback.
+- Fixed `scripts/database/start-replica.ps1` argument quoting so paths with spaces no longer prevent mongod startup.
+- Corrected requirement matrix overclaims (R3 operators, R4 accumulators, R18 non-functional controls).
 
 ## 2026-12-11
 - Added sales idempotency key support (partial unique index per user), duplicate-safe sale creation, and transaction-mode reporting.

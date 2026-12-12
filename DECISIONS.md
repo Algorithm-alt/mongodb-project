@@ -89,3 +89,12 @@
 - **Decision:** Keep only inputs (`baseUrl`, admin credentials) in the Postman environment; keep derived values (`token`, `productId`, `customerId`, `userId`) as collection variables set by test scripts.
 - **Justification:** Postman environment values shadow collection values; empty env entries silently blanked the token and caused 401s.
 - **Consequences:** Collection runs standalone (collection defaults) or with the provided environment.
+
+## D-017 — Historical records and verification (2026-12-12)
+- Replacing a batch would change IDs and recalculate snapshots after catalog edits. Verify existing records and skip complete batches; reject partial ones. Test repeated writes only on the test DB. Opening adjustments offset fictional deductions and do not modify current stock. The fixed anchor preserves historical reproducibility over evergreen charts.
+
+## D-018 — Dependency migration and isolation (2026-12-12)
+- Upgrade vulnerable runtime and test packages deliberately, replacing implicit PATCH defaults and validating driver changes. Use `/inventory/adjust` for stock edits. Validate the current role and token version on each request at the cost of one indexed lookup. Require explicit credentials for new accounts and isolated CLI runs.
+
+## D-019 — Cross-format synchronization (2026-12-12)
+- Replace workspace mirroring with a pinned remote parent and committed path delta. Compare upstream blobs against the reviewed local base after converting Git blob hashes; reject unexpected changes. Publish by normal push from a temporary clone and verify the remote ref. No copying ignored working files.

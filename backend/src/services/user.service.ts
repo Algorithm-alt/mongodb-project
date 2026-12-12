@@ -25,6 +25,8 @@ async function assertNotLastAdmin(target: any, willRemainActiveAdmin: boolean) {
   if (activeAdmins <= 1) throw new AppError(409, "LAST_ADMIN", "Cannot remove or demote the last active admin");
 }
 
+import { pagination } from "../utils/pagination.js";
+
 export async function listUsers(query: any) {
   const db = getDb();
   const page = Math.max(Number(query.page) || 1, 1);
@@ -42,7 +44,7 @@ export async function listUsers(query: any) {
     db.collection("users").find(filter, { projection: { passwordHash: 0 } }).sort({ createdAt: -1, _id: 1 }).skip(skip).limit(limit).toArray(),
     db.collection("users").countDocuments(filter),
   ]);
-  return { items, pagination: { page, limit, total, totalPages: Math.max(Math.ceil(total / limit), 1) } };
+  return { items, pagination: pagination(page, limit, total) };
 }
 
 export async function createUser(input: UserInput, actor: AuthUser) {
@@ -91,7 +93,8 @@ export async function updateUser(id: string, input: Partial<UserInput>, actor: A
   }
   if (input.password) update.passwordHash = await bcrypt.hash(input.password, config.bcryptSaltRounds);
 
-  const result = await db.collection("users").findOneAndUpdate({ _id: new ObjectId(id) }, { $set: update }, { returnDocument: "after", projection: { passwordHash: 0 } });
+  const revoke = input.password || input.isActive === false;
+  const result = await db.collection("users").findOneAndUpdate({ _id: new ObjectId(id) }, { $set: update, ...(revoke ? { $inc: { tokenVersion: 1 } } : {}) }, { returnDocument: "after", projection: { passwordHash: 0 } });
   await recordActivity("user.updated", actor, { type: "user", id, label: (result as any)?.name }, { fields: Object.keys(input) });
   return result;
 }

@@ -6,7 +6,7 @@ const ctx = await browser.newContext({ viewport:{width:1360,height:900} });
 const page = await ctx.newPage();
 const stamp = Date.now();
 const sku = `TST-${stamp}`;
-async function login(){ await page.goto(base+'/login',{waitUntil:'networkidle'}); await page.fill('#email','admin@inventra.local'); await page.fill('#password','ChangeMe123!'); await page.click('button[type="submit"]'); await page.waitForURL((u)=>!u.toString().includes('/login'),{timeout:15000}); await page.waitForLoadState('networkidle').catch(()=>{}); }
+async function login(){ await page.goto(base+'/login',{waitUntil:'networkidle'}); await page.fill('#email',process.env.SEED_ADMIN_EMAIL); await page.fill('#password',process.env.SEED_ADMIN_PASSWORD); await page.click('button[type="submit"]'); await page.waitForURL((u)=>!u.toString().includes('/login'),{timeout:15000}); await page.waitForLoadState('networkidle').catch(()=>{}); }
 await login();
 console.log('login ok');
 

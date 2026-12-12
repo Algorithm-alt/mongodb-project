@@ -37,6 +37,8 @@ Thumbs.db
 
 # Private/sensitive local artifacts
 docs/evidence/private/
+docs/evidence/ui/final-review/_*.png
+docs/evidence/ui/current-review/01-login-desktop.png
 HISTORY.private.md
 *.pem
 *.key

@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Plus, Search, Pencil, Trash2, Eye, Package, Filter, X } from "lucide-react";
@@ -15,6 +15,7 @@ export function ProductsPage() {
   const { user } = useAuth();
   const [sp, setSp] = useSearchParams();
   const [q, setQ] = useState(sp.get("search") || "");
+  useEffect(() => { setQ(sp.get("search") || ""); }, [sp]);
   const page = Number(sp.get("page") || "1");
   const category = sp.get("category") || "";
   const status = sp.get("status") || "";
@@ -25,7 +26,7 @@ export function ProductsPage() {
 
   const params = new URLSearchParams();
   params.set("page", String(page)); params.set("limit", "10");
-  if (q) params.set("search", q);
+  if (sp.get("search")) params.set("search", sp.get("search")!);
   if (category) params.set("category", category);
   if (status) params.set("status", status);
   params.set("sortBy", sortBy); params.set("sortDir", sortDir);
@@ -67,18 +68,18 @@ export function ProductsPage() {
             {(q||category||status) && <button className="btn btn-ghost" onClick={()=>{ setQ(""); setSp(new URLSearchParams()); }}><X size={16}/> Clear</button>}
           </div>
           <div className="toolbar-right">
-            <select className="filter-select" value={category} onChange={e=>updateParam("category", e.target.value)}>
+            <select aria-label="Category" className="filter-select" value={category} onChange={e=>updateParam("category", e.target.value)}>
               <option value="">All categories</option>
               {CATEGORIES.map(c=><option key={c} value={c}>{c}</option>)}
             </select>
-            <select className="filter-select" value={status} onChange={e=>updateParam("status", e.target.value)}>
+            <select aria-label="Stock status" className="filter-select" value={status} onChange={e=>updateParam("status", e.target.value)}>
               <option value="">All statuses</option>
               <option value="in_stock">In stock</option>
               <option value="low_stock">Low stock</option>
               <option value="out_of_stock">Out of stock</option>
               <option value="inactive">Inactive</option>
             </select>
-            <select className="filter-select" value={`${sortBy}:${sortDir}`} onChange={e=>{ const [sb,sd]=e.target.value.split(":"); const n=new URLSearchParams(sp); n.set("sortBy",sb); n.set("sortDir",sd); setSp(n); }}>
+            <select aria-label="Sort products" className="filter-select" value={`${sortBy}:${sortDir}`} onChange={e=>{ const [sb,sd]=e.target.value.split(":"); const n=new URLSearchParams(sp); n.set("sortBy",sb); n.set("sortDir",sd); n.set("page","1"); setSp(n); }}>
               <option value="createdAt:desc">Newest</option>
               <option value="createdAt:asc">Oldest</option>
               <option value="name:asc">Name A-Z</option>
@@ -95,7 +96,7 @@ export function ProductsPage() {
         ) : (
           <>
             <div className="table-wrap">
-              <table className="table">
+              <table className="table product-table">
                 <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Supplier</th><th style={{textAlign:"right"}}>Actions</th></tr></thead>
                 <tbody>
                   {items.map(p=>{ const s=stockStatus(p); return (

@@ -9,8 +9,8 @@ async function shot(page, name, opts={}) { await page.waitForTimeout(600); await
 async function login(page){
   await page.goto(base + '/login', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
-  await page.fill('#email', 'admin@inventra.local');
-  await page.fill('#password', 'ChangeMe123!');
+  await page.fill('#email', process.env.SEED_ADMIN_EMAIL);
+  await page.fill('#password', process.env.SEED_ADMIN_PASSWORD);
   await page.click('button[type="submit"]');
   await page.waitForURL((u)=>!u.toString().includes('/login'), {timeout:15000});
   await page.waitForLoadState('networkidle').catch(()=>{});

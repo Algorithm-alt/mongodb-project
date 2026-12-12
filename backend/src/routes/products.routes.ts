@@ -14,21 +14,27 @@ const supplierSchema = z.object({
 });
 
 const productSchema = z.object({
-  sku: z.string().min(1).max(64),
-  name: z.string().min(1).max(200),
+  sku: z.string().trim().min(1).max(64),
+  name: z.string().trim().min(1).max(200),
   category: z.string().min(1).max(100),
   brand: z.string().min(1).max(100),
   description: z.string().max(2000).default(""),
-  pricePesewas: z.number().int().nonnegative(),
-  stock: z.number().int().nonnegative(),
-  reorderLevel: z.number().int().nonnegative().default(5),
+  pricePesewas: z.int32().nonnegative(),
+  stock: z.int32().nonnegative(),
+  reorderLevel: z.int32().nonnegative().default(5),
   supplier: supplierSchema,
-  tags: z.array(z.string().min(1)).default([]),
-  images: z.array(z.string().url().or(z.string().startsWith("/"))).default([]),
+  tags: z.array(z.string().min(1).max(100)).max(50).default([]),
+  images: z.array(z.string().max(2048).regex(/^(?:https?:\/\/|\/(?![\/\\]))/i)).max(10).default([]),
   isActive: z.boolean().default(true),
 });
 
-const productUpdateSchema = productSchema.partial();
+const productUpdateSchema = productSchema.omit({ stock: true }).extend({
+  description: productSchema.shape.description.removeDefault(),
+  reorderLevel: productSchema.shape.reorderLevel.removeDefault(),
+  tags: productSchema.shape.tags.removeDefault(),
+  images: productSchema.shape.images.removeDefault(),
+  isActive: productSchema.shape.isActive.removeDefault(),
+}).partial().strict().refine(value => Object.keys(value).length > 0, "Provide product fields; adjust stock through Inventory");
 
 productsRouter.get("/", requireAuth, asyncHandler(async (req, res) => {
   const result = await listProducts(req.query);

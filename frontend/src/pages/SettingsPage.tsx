@@ -9,7 +9,7 @@ import { useAuth } from "../lib/auth";
 type Settings = { companyName: string; currency: string; defaultReorderLevel: number; supportEmail: string; theme: "light" | "dark" };
 
 export function SettingsPage() {
-  const { user, refresh } = useAuth();
+  const { user, refresh, logout } = useAuth();
   const toast = useToast();
   const isAdmin = user?.role === "admin";
 
@@ -30,7 +30,7 @@ export function SettingsPage() {
 
   const pwMut = useMutation({
     mutationFn: () => api("/api/v1/settings/password", { method: "POST", body: JSON.stringify({ currentPassword: pw.currentPassword, newPassword: pw.newPassword }) }),
-    onSuccess: () => { toast.push({ title: "Password changed" }); setPw({ currentPassword: "", newPassword: "", confirm: "" }); },
+    onSuccess: () => { toast.push({ title: "Password changed. Sign in again." }); logout(); },
     onError: (e: any) => toast.push({ title: "Change failed", message: e.message, kind: "error" }),
   });
 

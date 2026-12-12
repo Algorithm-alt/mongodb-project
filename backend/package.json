@@ -8,7 +8,7 @@
     "build": "tsc -p tsconfig.json",
     "start": "node --env-file=../.env dist/server.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "lint": "echo \"lint not configured yet\"",
+    "lint": "eslint src tests",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:init": "tsx --env-file=../.env src/scripts/db-init.ts",
@@ -26,9 +26,9 @@
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mongodb": "^6.15.0",
+    "mongodb": "^7.10.0",
     "morgan": "^1.10.0",
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
@@ -42,6 +42,6 @@
     "supertest": "^7.1.0",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2",
-    "vitest": "^3.1.1"
+    "vitest": "^5.1.2"
   }
 }

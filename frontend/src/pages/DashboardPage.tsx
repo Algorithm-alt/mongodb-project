@@ -8,14 +8,13 @@ import { formatGhs, stockStatus, type Product } from "../lib/types";
 import { useAuth } from "../lib/auth";
 
 const CATEGORY_COLORS = ["#087f46","#22c55e","#6ee7b7","#0f766e","#84cc16","#a7f3d0","#94a3b8","#166534"];
-const monthNames = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
 function formatCompactPesewas(pesewas: number) {
   const ghs = pesewas / 100;
   const abs = Math.abs(ghs);
-  if (abs >= 1_000_000) return `GH₵ ${(ghs/1_000_000).toFixed(2)}M`;
-  if (abs >= 100_000) return `GH₵ ${(ghs/1000).toFixed(1)}K`;
-  return `GH₵ ${ghs.toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2})}`;
+  if (abs >= 1_000_000) return `GH₵\u00A0${(ghs/1_000_000).toFixed(2)}M`;
+  if (abs >= 10_000) return `GH₵\u00A0${(ghs/1000).toFixed(1)}K`;
+  return `GH₵\u00A0${ghs.toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2})}`;
 }
 function formatAxis(v: number) {
   if (Math.abs(v) >= 1000000) return `${(v/1000000).toFixed(1)}M`;
@@ -40,16 +39,27 @@ export function DashboardPage() {
   const { user } = useAuth();
   const [range, setRange] = useState("30");
   const [metric, setMetric] = useState<"revenue"|"units">("revenue");
-  const { data, isLoading, error } = useQuery({ queryKey:["dashboard"], queryFn: ()=> api<{data:any}>("/api/v1/analytics/dashboard") });
+  const { data, isLoading, error } = useQuery({ queryKey:["dashboard", range], queryFn: ()=> api<{data:any}>(`/api/v1/analytics/dashboard?range=${range}`) });
   const d = data?.data;
   const k = d?.kpis;
 
-  const trend = useMemo(()=> (d?.charts?.salesTrend || []).map((x:any)=> ({ name: monthNames[x._id.m], revenue: x.revenuePesewas/100, units: x.units, orders: x.orders })), [d]);
+  const trend = useMemo(()=> (d?.charts?.salesRange || []).map((x:any)=> {
+    const dt = new Date(x.date);
+    return {
+      name: dt.toLocaleDateString(undefined, { month:"short", day:"numeric", timeZone:"UTC" }),
+      revenue: x.revenuePesewas/100,
+      units: x.units,
+      orders: x.orders,
+    };
+  }), [d]);
   const cats = useMemo(()=> (d?.charts?.categoryDist || []).map((x:any)=> ({ name: x._id, count: x.count, value: x.valuePesewas })), [d]);
   const totalCat = cats.reduce((s:any,c:any)=>s+c.count,0) || 0;
-  const firstName = (user?.name || "Admin").split(" ")[0] || "Admin";
+  const displayName = user?.name?.trim() || "there";
+  const canManage = user?.role === "admin" || user?.role === "inventory_manager";
+  const rangeLabel = range === "7" ? "Last 7 days" : range === "90" ? "Last 90 days" : "Last 30 days";
 
-  const revenueDelta = k && k.lastMonthRevenuePesewas > 0 ? ((k.monthRevenuePesewas - k.lastMonthRevenuePesewas) / k.lastMonthRevenuePesewas) * 100 : null;
+  const revenueDelta = d?.range?.revenueDelta ?? null;
+  const rangeRevenue = d?.range?.revenuePesewas ?? 0;
   const low = k?.lowStockCount ?? 0;
   const out = k?.outOfStockCount ?? 0;
   const today = new Date().toLocaleDateString(undefined, { weekday:"long", year:"numeric", month:"long", day:"numeric" });
@@ -57,13 +67,13 @@ export function DashboardPage() {
   if (isLoading) return <DashboardSkeleton />;
   if (error || !d) return <div className="card panel"><h3 style={{marginTop:0}}>Could not load dashboard</h3><p className="muted">{(error as any)?.message || "Unknown error"}</p></div>;
 
-  const insights = buildInsights(k, d, revenueDelta);
+  const insights = buildInsights(k, d, revenueDelta, rangeLabel);
 
   return (
     <div className="dashboard">
       <div className="welcome-row">
         <div className="min-w-0">
-          <h1 className="welcome-title">Welcome back, {firstName}!</h1>
+          <h1 className="welcome-title">Welcome back, {displayName}!</h1>
           <p className="welcome-sub">Here's what's happening with your inventory today. <span className="hide-mobile">{today}</span></p>
         </div>
         <div className="welcome-actions">
@@ -72,14 +82,14 @@ export function DashboardPage() {
             <option value="30">Last 30 days</option>
             <option value="90">Last 90 days</option>
           </select>
-          <button className="btn btn-primary" onClick={()=>nav("/products/new")}><Plus size={16}/> New Product</button>
+          {canManage && <button className="btn btn-primary" onClick={()=>nav("/products/new")}><Plus size={16}/> New Product</button>}
         </div>
       </div>
 
       <section className="kpi-grid" aria-label="Key metrics">
         <MetricCard label="Total Products" value={String(k.totalProducts)} description={`${k.totalProducts} active products in catalog`} icon={<Package size={18} />} tone="green" />
         <MetricCard label="Inventory Value" value={formatCompactPesewas(k.inventoryValuePesewas)} fullValue={formatGhs(k.inventoryValuePesewas)} description="Current active stock value" icon={<Wallet size={18} />} tone="green" />
-        <MetricCard label="Sales Revenue" value={formatCompactPesewas(k.totalRevenuePesewas)} fullValue={formatGhs(k.totalRevenuePesewas)} description={revenueDelta===null ? `This month: ${formatGhs(k.monthRevenuePesewas)}` : `${revenueDelta>=0?"+":""}${revenueDelta.toFixed(1)}% vs last month`} icon={<TrendingUp size={18} />} tone="green" />
+        <MetricCard label="Sales Revenue" value={formatCompactPesewas(rangeRevenue)} fullValue={formatGhs(rangeRevenue)} description={revenueDelta===null ? `${rangeLabel} · no prior period data` : `${revenueDelta>=0?"+":""}${revenueDelta.toFixed(1)}% vs previous ${range} days`} icon={<TrendingUp size={18} />} tone="green" />
         <MetricCard label="Low Stock Items" value={String(low)} description={`${out} out of stock · ${low} low stock`} icon={<AlertTriangle size={18} />} tone={low+out>0?"red":"green"} />
       </section>
 
@@ -90,15 +100,15 @@ export function DashboardPage() {
               <div className="chart-head">
                 <div>
                   <h2 className="chart-title">Sales Trend</h2>
-                  <p className="chart-sub">Revenue and units sold over time</p>
+                  <p className="chart-sub">{rangeLabel} · {range === "90" ? "Weekly" : "Daily"} {d.range.includesDemo && <span className="demo-tag" title="Includes fictional demonstration sales">Includes demo sales</span>}</p>
                 </div>
-                <div className="seg" role="tablist" aria-label="Metric">
-                  <button className={metric==="revenue"?"active":""} onClick={()=>setMetric("revenue")}>Revenue</button>
-                  <button className={metric==="units"?"active":""} onClick={()=>setMetric("units")}>Units</button>
+                <div className="seg" role="group" aria-label="Metric">
+                  <button aria-pressed={metric==="revenue"} className={metric==="revenue"?"active":""} onClick={()=>setMetric("revenue")}>Revenue</button>
+                  <button aria-pressed={metric==="units"} className={metric==="units"?"active":""} onClick={()=>setMetric("units")}>Units</button>
                 </div>
               </div>
               <div style={{width:"100%", height:200}}>
-                {trend.length ? (
+                {d.range.orders > 0 ? (
                   <ResponsiveContainer width="100%" height={200}>
                     <AreaChart data={trend} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                       <defs>
@@ -108,47 +118,51 @@ export function DashboardPage() {
                         </linearGradient>
                       </defs>
                       <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 3" />
-                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "var(--muted)" }} />
+                      <XAxis dataKey="name" axisLine={false} tickLine={false} minTickGap={24} tick={{ fontSize: 10, fill: "var(--muted)" }} />
                       <YAxis width={56} axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "var(--muted)" }} tickFormatter={(v)=> metric==="revenue" ? `GH₵${formatAxis(v)}` : formatAxis(v)} />
                       <Tooltip formatter={(v:any)=> metric==="revenue" ? [`GH₵ ${Number(v||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`, "Revenue"] : [Number(v||0), "Units"]} />
-                      <Area type="monotone" dataKey={metric} stroke="#087f46" strokeWidth={2} fill="url(#salesFill)" dot={false} activeDot={{ r: 4 }} />
+                      <Area isAnimationActive={false} type="monotone" dataKey={metric} stroke="var(--primary)" strokeWidth={2} fill="url(#salesFill)" dot={false} activeDot={{ r: 4 }} />
                     </AreaChart>
                   </ResponsiveContainer>
                 ) : <EmptyChart text="No sales data yet. Record a sale to see trends." />}
               </div>
             </div>
 
-            <div className="card chart-card">
+            <div className="card chart-card category-card">
               <div className="chart-head">
                 <div>
                   <h2 className="chart-title">Category Distribution</h2>
-                  <p className="chart-sub">Products by category</p>
+                  <p className="chart-sub">Active products by category</p>
                 </div>
               </div>
-              <div style={{display:"grid", gridTemplateColumns:"140px minmax(0,1fr)", gap:12, alignItems:"center"}}>
-                <div style={{width:140, height:140, position:"relative"}}>
+              <div className="category-body">
+                <div className="category-donut">
                   {cats.length ? (
                     <ResponsiveContainer width="100%" height={140}>
                       <PieChart>
-                        <Pie data={cats} dataKey="count" nameKey="name" innerRadius={42} outerRadius={62} paddingAngle={2} stroke="none">
+                        <Pie isAnimationActive={false} data={cats} dataKey="count" nameKey="name" innerRadius={42} outerRadius={62} paddingAngle={2} stroke="none">
                           {cats.map((_:any,i:number)=><Cell key={i} fill={CATEGORY_COLORS[i%CATEGORY_COLORS.length]} />)}
                         </Pie>
                         <Tooltip formatter={(v:any,n:any)=>[v, n]} />
                       </PieChart>
                     </ResponsiveContainer>
                   ) : <div style={{height:140}} />}
-                  <div style={{position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", flexDirection:"column", pointerEvents:"none"}}>
-                    <div style={{fontSize:20, fontWeight:700, color:"var(--foreground)", lineHeight:1}}>{k.totalProducts}</div>
-                    <div style={{fontSize:10, color:"var(--muted)", marginTop:3}}>Products</div>
+                  <div className="category-center">
+                    <div className="category-total">{totalCat}</div>
+                    <div className="category-total-label">Products</div>
                   </div>
                 </div>
-                <div className="legend-list">
-                  {cats.slice(0,6).map((c:any,i:number)=>(
-                    <div className="legend-row" key={c.name}>
-                      <div className="legend-name"><span className="legend-dot" style={{background:CATEGORY_COLORS[i%CATEGORY_COLORS.length]}} /><span style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{c.name}</span></div>
-                      <div className="legend-meta">{c.count} ({totalCat?Math.round((c.count/totalCat)*100):0}%)</div>
-                    </div>
-                  ))}
+                <div className="legend-list" aria-label="Category legend">
+                  {cats.map((c:any,i:number)=>{
+                    const pct = totalCat ? (c.count/totalCat)*100 : 0;
+                    return (
+                      <div className="legend-row" key={c.name}>
+                        <div className="legend-name"><span className="legend-dot" style={{background:CATEGORY_COLORS[i%CATEGORY_COLORS.length]}} /><span className="legend-label">{c.name}</span></div>
+                        <div className="legend-meta">{c.count} · {pct.toFixed(1)}%</div>
+                      </div>
+                    );
+                  })}
+                  {!!cats.length && <div className="legend-row legend-total"><span className="legend-name">Total</span><span className="legend-meta">{totalCat} · 100%</span></div>}
                   {!cats.length && <div className="muted" style={{fontSize:12}}>No categories yet.</div>}
                 </div>
               </div>
@@ -244,7 +258,7 @@ export function DashboardPage() {
             <thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Brand</th><th>Price (GHS)</th><th>Stock</th><th>Status</th><th>Updated</th></tr></thead>
             <tbody>
               {(d.recentProducts||[]).map((p:Product)=>{ const s=stockStatus(p); return (
-                <tr key={p._id} style={{cursor:"pointer"}} onClick={()=>nav(`/products/${p._id}/edit`)}>
+                <tr key={p._id} style={{cursor:"pointer"}} onClick={()=>nav(canManage ? `/products/${p._id}/edit` : `/products?search=${encodeURIComponent(p.sku)}`)}>
                   <td><div className="td-product"><div className="thumb">{(p.images?.[0]?<img src={p.images[0]} alt=""/>:p.name.slice(0,1))}</div><div><div className="td-name">{p.name}</div></div></div></td>
                   <td className="muted">{p.sku}</td>
                   <td>{p.category}</td>
@@ -271,7 +285,7 @@ function MetricCard({label,value,description,icon,tone="green",fullValue}:{label
         <div className={`kpi-icon ${tone}`}>{icon}</div>
         <div style={{minWidth:0}}>
           <p className="kpi-label">{label}</p>
-          <p className="kpi-value" title={fullValue || value}>{value}</p>
+          <p className="kpi-value" title={fullValue || value} aria-label={fullValue ? `${label}: ${fullValue}` : undefined} data-full-value={fullValue}>{value}</p>
         </div>
       </div>
       <p className="kpi-desc">{description}</p>
@@ -279,10 +293,10 @@ function MetricCard({label,value,description,icon,tone="green",fullValue}:{label
   );
 }
 
-function buildInsights(k:any, d:any, revenueDelta:number|null) {
+function buildInsights(k:any, d:any, revenueDelta:number|null, rangeLabel:string) {
   const out = [] as any[];
-  if (revenueDelta !== null) out.push({ id:"growth", icon:<ArrowUpRight size={14}/>, value:`${revenueDelta>=0?"+":""}${revenueDelta.toFixed(1)}%`, text:"Sales revenue vs last month" });
-  out.push({ id:"month", icon:<ShoppingBag size={14}/>, value:String(k.monthOrders||0), text:"Orders completed this month" });
+  if (revenueDelta !== null) out.push({ id:"growth", icon:<ArrowUpRight size={14}/>, value:`${revenueDelta>=0?"+":""}${revenueDelta.toFixed(1)}%`, text:`Sales revenue vs previous ${d?.range?.days ?? 30} days` });
+  out.push({ id:"orders", icon:<ShoppingBag size={14}/>, value:String(d?.range?.orders ?? 0), text:`Orders · ${rangeLabel.toLowerCase()}` });
   out.push({ id:"units", icon:<Boxes size={14}/>, value:String(k.totalUnitsSold||0), text:"Units sold all-time" });
   const topCat = d?.charts?.categoryDist?.[0]?._id;
   out.push({ id:"topcat", icon:<Truck size={14}/>, value: topCat || "—", text: topCat ? "Top category by product count" : "Add products to see category insights" });
