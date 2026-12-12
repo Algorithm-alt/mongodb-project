@@ -106,3 +106,8 @@
 - Added the requested conditional wording in a persistent accessible status banner with an informational icon and Inventra green surface. Replaced the unconditional “code sent” copy and masked the email while retaining Change Email.
 - Expanded the Playwright browser check to submit registered and unregistered mock requests, compare notice text exactly, resend successfully, and verify the same notice remains. Checked desktop/tablet/mobile in light and dark modes; zero horizontal overflow.
 - Backend security controls and SMTP config were unchanged. API tests continue to confirm generic recovery responses and suppression of mail for unknown accounts.
+
+## 2026-12-12 — Session 14, recovery banner spacing
+- Reviewed the rendered mobile verification screen after the user reported the informational notice overlapped the “Verify your code” heading.
+- Removed the negative top margin and added a browser assertion that the notice begins at least 8px below the heading.
+- Fresh Vite/Playwright check passes on desktop, tablet and mobile in both themes; screenshots refreshed. No SMTP or backend security code changed.

@@ -1,12 +1,17 @@
 ﻿# PROGRESS.md - Inventra Progress Tracker
 
-Last updated: 2026-12-12 (Session 11)
+Last updated: 2026-12-12 (Session 14)
+
+## Session 14 — recovery banner spacing
+- [x] Corrected the informational card overlapping the verification heading; preserved the notice and layout at all supported test widths.
+- [x] Added an explicit Playwright vertical-spacing assertion; desktop/tablet/mobile in light/dark pass on a fresh Vite process.
+- [ ] Commit and safely synchronize spacing fix.
 
 ## Session 13 — conditional password recovery notice
 - [x] Persistent account-neutral information banner added to Verify Code screen; copy avoids claiming that a message was sent.
 - [x] Email stays masked; Change Email works; successful resend leaves the same banner visible.
 - [x] Browser regression confirms identical feedback for registered/unregistered mocked submissions and after resend on desktop, tablet and mobile in both themes.
-- [ ] Commit and safely synchronize this UI correction.
+- [x] Commit `b8a0aad` and safe GitHub synchronization verified.
 
 ## Session 11 — password recovery
 - [x] Audited and completed secure password recovery backend/frontend.

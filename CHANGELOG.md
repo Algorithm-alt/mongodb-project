@@ -3,6 +3,7 @@
 ## 2026-12-12 — Account-neutral recovery notice
 - Added a persistent conditional password-recovery information banner after code requests and resends, without confirming email delivery or account existence.
 - Kept the destination email masked and added registered/unregistered/resend UI assertions across desktop, tablet and mobile themes.
+- Adjusted vertical spacing so the banner does not overlap the verification heading.
 
 ## 2026-12-12 — Password recovery handover
 - Added and hardened forgot/verify/reset flows with persistent account/IP throttling, keyed OTP hashing, challenge replacement, resend/expiry limits and single-use reset grants.

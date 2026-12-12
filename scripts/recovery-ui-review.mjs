@@ -58,6 +58,10 @@ try {
       await page.locator('button[type="submit"]').click();
       await page.locator('.recovery-notice').waitFor();
       const registeredFeedback=await page.locator('.recovery-notice').innerText();
+      const headingBox=await page.locator('#verify-title').boundingBox();
+      const noticeBox=await page.locator('.recovery-notice').boundingBox();
+      assert(headingBox && noticeBox && noticeBox.y >= headingBox.y+headingBox.height+8,
+        'Recovery notice should sit below the verification heading without overlap');
       assert.match(registeredFeedback,/^Password recovery requested\n\s*\nIf the email address you entered is registered with Inventra,/);
       assert.equal(await page.locator('.recovery-notice').getAttribute('role'),'status');
       assert.equal(await page.locator('.recovery-notice').getAttribute('aria-live'),'polite');
