@@ -36,3 +36,11 @@
 - Verified smoke test (supertest against real app/inventra_db, standalone fallback enabled): first sale 201, duplicate idempotent request 201 same sale id, stock decremented once (30->29), oversell 409 INSUFFICIENT_STOCK. Cleanup restored stock/removed test records.
 - Git sync: remote uses SHA-256 object format while local repo is SHA-1; direct push fails. Added scripts/git-sync-sha256.ps1 (safe snapshot sync, no force-push, excludes .git/.env/node_modules/dist/.git-backup/.mongo). Remote main contains equivalent content.
 - Pending: commit/sync these hardening+memory changes; build real frontend wired to APIs; remaining modules/tests/docs/Atlas.
+
+## 2026-12-12 00:11 - Session 4 (frontend + browser QA)
+- Built professional frontend (real API): logo, login, protected shell (forest sidebar/topbar/mobile nav/dark mode), dashboard/products/add-edit/preview/inventory/adjust/sales/record-sale/analytics pages.
+- Fixed Vite dev config issue (removed tailwindcss/vite plugin dependency; used plain CSS). Added route lazy-loading (build chunk split).
+- Started local servers (backend :4000, frontend :5173) and captured Playwright+Edge screenshots to docs/evidence/ui/ (19 images incl. desktop/tablet/mobile/light/dark).
+- Responsive overflow check (desktop/tablet/mobile across main routes): overflow fixed to 0 after CSS min-width/table-wrap fixes.
+- Browser smoke workflow PASS: login, create product, duplicate SKU rejected, edit, search, record sale (toast showed INV tx), delete. Used disposable test product; cleaned up.
+- Frontend typecheck/build PASS.

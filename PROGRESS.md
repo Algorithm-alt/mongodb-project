@@ -37,3 +37,11 @@ Last updated: 2026-12-11 (Session 2 continuation)
 2. Build professional frontend (logo, auth, shell, dashboard, products) wired to real APIs.
 3. Continue with inventory/sales/analytics UI then remaining backend modules/tests/docs.
 
+## 2026-12-11 (session 4)
+- [x] Frontend wired to real APIs (auth/dashboard/products/inventory/sales/analytics), Inventra branding/logo, responsive shell, dark mode.
+- [x] Local servers run: backend http://localhost:4000, frontend http://localhost:5173. Login verified.
+- [x] UI screenshots captured (Playwright+Edge) in docs/evidence/ui/ (login/dashboard/products/add/edit/preview/inventory/adjust/sales/record-sale/analytics/light/dark/mobile/tablet).
+- [x] Responsive overflow check PASS (0 overflow) for desktop 1440, tablet 768, mobile 390 across /,/products,/products/new,/inventory,/sales,/analytics.
+- [x] Browser smoke PASS: create product, duplicate SKU rejected, edit, search, record sale, delete (disposable record cleaned).
+- [x] Frontend typecheck+build PASS; route lazy-loading added.
+- [ ] Remaining: customers/reports/users/activity-logs/settings, full CRUD/ops coverage, Mongo demo scripts (bulkWrite/cursors/operators/replace/update/delete demos), index benchmark evidence, Postman collection+run, Atlas, security hardening/audit notes, full automated tests, full docs/evidence.

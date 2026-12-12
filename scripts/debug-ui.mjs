@@ -1,0 +1,18 @@
+﻿import { chromium } from '@playwright/test';
+const edge = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+const browser = await chromium.launch({ executablePath: edge, headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await context.newPage();
+await page.goto('http://localhost:5173/login', { waitUntil: 'networkidle' });
+await page.fill('#email', 'admin@inventra.local');
+await page.fill('#password', 'ChangeMe123!');
+await page.click('button[type="submit"]');
+await page.waitForTimeout(2000);
+console.log('url', page.url());
+await page.goto('http://localhost:5173/products', { waitUntil: 'networkidle' });
+await page.waitForTimeout(1500);
+console.log('url2', page.url());
+const bodyText = await page.locator('body').innerText();
+console.log(bodyText.slice(0, 800));
+await page.screenshot({ path: 'docs/evidence/ui/debug-products.png', fullPage: true });
+await browser.close();
