@@ -7,7 +7,7 @@ Last updated: 2026-12-12 (Session 8)
 - [x] Full-document repeatability and damaged batch rejection on isolated test DB. 59/59 Vitest, Postman 35 requests/17 assertions/0 failures, Playwright 8 widths in light/dark, lint, typecheck, production builds and audit (zero findings) passed. See `docs/testing/results.md`.
 - [x] Dashboard refinements, usable historical sale search, mobile cards, R3/R4/R13, dependency upgrade, Atlas validation and runbook, report and Part Two outline.
 - [ ] Owner action: configure `.env.atlas` privately; run `npm run atlas:check` per `docs/deployment/atlas.md`. Never use a live DB for Postman writes. Additional visual-reference features are tracked at R18.
-- [ ] Publish verified changes from local base `1bc761c` against reviewed remote `c3415d6`. Earlier session notes below are historical, not the current task list.
+- [x] Implementation `9712238` published and verified at remote `21b67057529e26fc28795944d79668100f08515293825d12247bc9fe1e1af2d9` after checking parent `c3415d6`. For subsequent sessions use the latest synchronized local and remote tips as the next comparison pair. Earlier sessions below are historical, not the current task list.
 
 ## Session 7 — retrospective audit (2026-12-12)
 - [x] Captured 12 fresh screenshots + measurements at 1440/768/390 (`docs/evidence/ui/current-review/`); 0 horizontal overflow.
