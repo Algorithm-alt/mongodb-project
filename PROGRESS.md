@@ -6,8 +6,14 @@ Last updated: 2026-12-12 (Session 11)
 - [x] Audited and completed secure password recovery backend/frontend.
 - [x] Account/IP login throttling, keyed OTP, expiry/resend/attempt/issuance limits and reset replay/session invalidation implemented.
 - [x] Forgot, Verify, Reset and Success recovery screens implemented.
-- [x] 66/66 Vitest, 39 Postman requests/21 assertions, lint, typecheck, build and audit pass.
-- [ ] Configure private SMTP and PASSWORD_RESET_HMAC_SECRET; live email delivery unverified.
+- [x] 67/67 Vitest, 39 Postman requests/21 assertions, lint, typecheck, build and audit pass.
+- [x] Configure private SMTP and PASSWORD_RESET_HMAC_SECRET in the gitignored local environment; live email delivery unverified.
+
+## Session 12 — SMTP integration
+- [x] Reused CMS-CHAT's Gmail SMTP configuration in ignored Inventra `.env` (no CMS-CHAT files changed).
+- [x] `npm run verify:smtp`: TLS connection and authentication PASS; Inventra sender display name configured.
+- [x] Regression status after integration: backend 67/67 tests, typecheck, lint, npm audit (0 vulnerabilities) PASS.
+- [ ] Message acceptance/inbox delivery and end-to-end live recovery await an authorized test recipient. No email was sent; do not assume the sender mailbox is an authorized recipient.
 
 ## Session 8 — recovery
 - [x] Recovered changes from local 1bc761c; `npm run verify:history` passed without seeding (300 unique sales and 794 movements).

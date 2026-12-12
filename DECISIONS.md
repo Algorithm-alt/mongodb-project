@@ -103,3 +103,8 @@
 - Use persisted account/IP limits and keyed OTP/reset digests. Replacement issuance supersedes the previous challenge and reset grant.
 - Use generic recovery responses and mock mail in tests; require private TLS SMTP credentials for live delivery.
 - Make reset authorization single-use and no longer than five minutes or the original challenge expiry.
+
+## D-021 — SMTP transport and sender identity (2026-12-12)
+- Reuse the existing CMS-CHAT Gmail SMTP transport at `smtp.gmail.com:587` with required STARTTLS and certificate validation. Store credentials only in the gitignored local `.env`.
+- Use `Inventra` as the Nodemailer sender display name while preserving Inventra email templates. Distinguish successful SMTP authentication from provider message acceptance and inbox delivery.
+- Do not send live recovery mail until the user supplies an authorized test inbox; do not assume the configured sender mailbox is an authorized recipient.

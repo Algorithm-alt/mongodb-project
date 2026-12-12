@@ -92,3 +92,11 @@
 - Added four responsive recovery screens with six-digit pasteable OTP inputs, countdowns, resend/change-email controls, password visibility and password validation.
 - Added mock-mail Vitest coverage and Playwright/Postman recovery coverage. Verified 66/66 Vitest tests, 39 Postman requests/21 assertions, lint, typecheck, build and zero npm audit findings.
 - Preserved 300 historical transactions with zero reconciliation errors. Live SMTP remains pending private credentials and is not claimed verified.
+
+## 2026-12-12 — Session 12, live SMTP configuration
+- Inspected CMS-CHAT read-only. Found Gmail SMTP (`smtp.gmail.com:587`), authenticated TLS/STARTTLS, configured username/password credentials and matching sender mailbox; secrets and full address were kept out of output.
+- Stored SMTP settings in Inventra `.env`, confirmed ignored by Git, and retained/generated the independent password-reset HMAC key without exposing it.
+- Updated Inventra Nodemailer sender to display `Inventra`; preserved the existing branded recovery and password-change templates. TLS 1.2+, certificate validation, and required STARTTLS remain enforced.
+- `npm run verify:smtp` PASS: Gmail connection and authentication verified. This does not establish message acceptance or inbox delivery; no email was sent.
+- Final regression after adding successful resend-after-cooldown and hourly issuance-cap tests: 67/67 Vitest, 39 Postman requests/21 assertions/0 failures, typecheck, lint, production build and zero-vulnerability production audit PASS. Historical verification remains 300/300 unique transactions with zero errors.
+- Asked for a user-authorized test recipient. No address was available, so live OTP delivery, resend and full inbox-confirmed recovery remain pending. No CMS-CHAT files or existing Inventra administrator credentials were changed.

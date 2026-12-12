@@ -7,6 +7,7 @@ import { connectToDatabase, closeDatabase } from "../src/database/mongo.js";
 import { ensureCollectionsAndIndexes } from "../src/database/init.js";
 import { assertAtlasUri, assertAllowedDbName, config } from "../src/config/env.js";
 import type { Message } from "../src/services/mail.js";
+import { authKey } from "../src/services/auth-limits.js";
 
 const delivered: Message[] = [];
 const app = createApp(async message => { delivered.push(message); });
@@ -541,6 +542,25 @@ describe("password recovery", () => {
     expect(issued.status).toBe(202);
     const resend = await request(app).post("/api/v1/auth/resend-reset-code").send({email:seedUsers.recovery.email});
     expect(resend.status).toBe(429);
+    await db.collection("authLimits").updateOne(
+      {_id:authKey("recovery.issue",userIds.recovery)},
+      {$set:{hits:[new Date(Date.now()-61_000)]}},
+    );
+    const allowed = await request(app).post("/api/v1/auth/resend-reset-code").send({email:seedUsers.recovery.email});
+    expect(allowed.status).toBe(202);
+    expect(allowed.body.data.challengeId).not.toBe(issued.body.data.challengeId);
+  });
+
+  it("limits reset-code issuance to five per account per hour", async () => {
+    await db.collection("authLimits").deleteMany({});
+    await request(app).post("/api/v1/auth/forgot-password").send({email:seedUsers.recovery.email}).expect(202);
+    await db.collection("authLimits").updateOne(
+      {_id:authKey("recovery.issue",userIds.recovery)},
+      {$set:{hits:Array.from({length:5},(_,index)=>new Date(Date.now()-61_000-index*1000))}},
+    );
+    const limited = await request(app).post("/api/v1/auth/resend-reset-code").send({email:seedUsers.recovery.email});
+    expect(limited.status).toBe(429);
+    expect(limited.body.error.code).toBe("RATE_LIMITED");
   });
 
   it("rejects a challenge after its 15-minute expiry", async () => {

@@ -4,18 +4,30 @@ import { config } from '../config/env.js';
 export type Message = { to: string; subject: string; html: string; text: string };
 export type Mailer = (message: Message) => Promise<void>;
 
-export function smtpMailer(): Mailer | undefined {
-  if (config.nodeEnv === 'test') return undefined;
+function smtpTransport() {
   const { SMTP_HOST:host, SMTP_USER:user, SMTP_PASS:pass, MAIL_FROM:from } = process.env;
   const port = Number(process.env.SMTP_PORT || 587);
   const secure = (process.env.SMTP_SECURE || 'false') === 'true';
   if (!host || !user || !pass || !from || !Number.isInteger(port) || port < 1 || port > 65535) return undefined;
-  const transport = nodemailer.createTransport({ host, port, secure, requireTLS: !secure, auth:{user,pass},
+  return nodemailer.createTransport({ host, port, secure, requireTLS: !secure, auth:{user,pass},
     tls: { minVersion:'TLSv1.2', rejectUnauthorized:true }, logger:false, debug:false,
     connectionTimeout:10000, greetingTimeout:10000, socketTimeout:20000,
     disableFileAccess:true, disableUrlAccess:true });
+}
+
+export async function verifySmtpConnection() {
+  const transport = smtpTransport();
+  if (!transport) throw new Error('SMTP configuration is incomplete');
+  await transport.verify();
+}
+
+export function smtpMailer(): Mailer | undefined {
+  if (config.nodeEnv === 'test') return undefined;
+  const transport = smtpTransport();
+  const from = process.env.MAIL_FROM;
+  if (!transport || !from) return undefined;
   return async message => {
-    const result = await transport.sendMail({ ...message, from, to: [{ name:'', address:message.to }] });
+    const result = await transport.sendMail({ ...message, from:{name:'Inventra',address:from}, to: [{ name:'', address:message.to }] });
     if (result.accepted.length !== 1 || result.rejected.length) throw new Error('Provider did not accept message');
   };
 }

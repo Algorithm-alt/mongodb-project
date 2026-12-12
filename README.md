@@ -33,6 +33,8 @@ Set `JWT_SECRET` privately to at least 32 random characters and `SEED_ADMIN_PASS
 
 Password recovery requires private `PASSWORD_RESET_HMAC_SECRET` and SMTP values `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `MAIL_FROM`. Keep credentials out of git and use TLS/STARTTLS. Vitest uses mock mail and `inventra_test_db`; live delivery is not claimed.
 
+Run `npm run verify:smtp` to test SMTP connectivity and authentication without sending an email. A successful result does not prove provider acceptance or inbox delivery. Live recovery-message testing must use an inbox explicitly authorized by its owner.
+
 For a **new** installation only:
 ```powershell
 npm run db:init
@@ -57,6 +59,7 @@ Sales require MongoDB transactions by default. Use a dedicated replica set or [A
 - `npm run benchmark:indexes`
 - `npm run test` / `npm run lint` / `npm run typecheck` / `npm run build`
 - `npm run test:postman` (Postman CLI) and `npm test` use disposable local `inventra_test_db`. Run separately. `npm run test:frontend` needs the running app, the historical demo fixture, local login inputs in `.env`, and Edge or `BROWSER_PATH`. See [test results](docs/testing/results.md).
+- `npm run verify:smtp` — verify configured SMTP TLS connection and authentication (no message sent).
 
 ## Documentation
 - `docs/MASTER_SPEC.md` — full master specification

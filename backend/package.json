@@ -15,7 +15,8 @@
     "db:seed": "tsx --env-file=../.env src/scripts/db-seed.ts",
     "db:reset": "tsx --env-file=../.env src/scripts/db-reset.ts",
     "demo:queries": "tsx --env-file=../.env src/scripts/demo-queries.ts",
-    "benchmark:indexes": "tsx --env-file=../.env src/scripts/benchmark-indexes.ts"
+    "benchmark:indexes": "tsx --env-file=../.env src/scripts/benchmark-indexes.ts",
+    "verify:smtp": "tsx --env-file=../.env src/scripts/verify-smtp.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

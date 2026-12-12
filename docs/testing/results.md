@@ -1,5 +1,17 @@
 # Inventra verification — 12 December 2026
 
+## Latest recovery/SMTP verification
+
+| Command | Observed result |
+| --- | --- |
+| `npm test` | Vitest 67/67 across two files. Includes recovery enumeration, OTP attempts/expiry, resend cooldown and post-cooldown replacement, five-issuance limit, invalidated previous challenge, concurrent reset replay and session invalidation. Mail is mocked. |
+| `npm run verify:smtp` | Gmail SMTP connection and authentication passed over required STARTTLS with certificate validation. This command sends no email and does not prove message acceptance or inbox delivery. |
+| `npm run test:postman` | Recovery collection run: 39 requests, 21 assertions, 0 failures. Recovery negative requests accept the expected unconfigured mail/HMAC state. |
+| `npm run typecheck`, `npm run lint`, `npm run build`, `npm audit --omit=dev` | Pass; production dependency audit reports zero vulnerabilities. |
+| `npm run verify:history` | Read-only `inventra_db`: 300 unique historical transactions, 57 referenced products, 794 movements, zero errors; totals unchanged. |
+
+No live email was sent because a user-authorized recipient was not available. Provider message acceptance and inbox delivery are therefore not verified. The live OTP/reset workflow remains pending that recipient.
+
 Windows PowerShell 5.1, Node 24.16, local MongoDB Community. Run from the root, with a disposable local test database. Never run the two database test commands concurrently.
 
 | Command | Observed result |

@@ -4,6 +4,10 @@
 - Added and hardened forgot/verify/reset flows with persistent account/IP throttling, keyed OTP hashing, challenge replacement, resend/expiry limits and single-use reset grants.
 - Added four responsive recovery screens with OTP paste, countdowns, resend/change-email controls and password visibility.
 
+## 2026-12-12 — SMTP integration
+- Configured local ignored environment for Gmail SMTP with authenticated STARTTLS and certificate verification. Inventra sender display name is applied; templates remain Inventra-branded.
+- Added an SMTP connection/authentication verifier. Live message acceptance and inbox delivery remain unverified pending an authorized recipient.
+
 ## 2026-12-12 — Recovery and final review
 - Reconciled 300 fictional sales and added a read-only verifier, non-destructive repeat seeding and isolated idempotency tests.
 - Added daily/weekly dashboard filters, notification summaries, full category lists, mobile cards, server-side sales search and pagination, and responsive Playwright checks.
