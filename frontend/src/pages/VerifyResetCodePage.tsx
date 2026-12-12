@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, KeyRound } from "lucide-react";
+import { ArrowLeft, Info, KeyRound } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Logo } from "../components/brand/Logo";
 import { api } from "../lib/api";
@@ -8,6 +8,12 @@ type Recovery = { challengeId:string; expiresAt:string; resendAvailableAt:string
 
 function secondsUntil(value:string) {
   return Math.max(0, Math.ceil((new Date(value).getTime() - Date.now()) / 1000));
+}
+
+function maskEmail(value:string) {
+  const [local,domain] = value.split("@");
+  if (!local || !domain) return value;
+  return `${local[0]}${local.length > 2 ? "***" + local.at(-1) : "*"}@${domain}`;
 }
 
 export function VerifyResetCodePage() {
@@ -105,7 +111,14 @@ export function VerifyResetCodePage() {
           <div className="recovery-brand"><Logo size={40} showTag={false}/></div>
           <div className="recovery-icon"><KeyRound size={22}/></div>
           <h2 id="verify-title">Verify your code</h2>
-          <p className="sub">Enter the six-digit code sent to <strong>{email}</strong>.</p>
+          <aside className="recovery-notice" role="status" aria-live="polite">
+            <Info size={19} aria-hidden="true"/>
+            <div>
+              <h3>Password recovery requested</h3>
+              <p>If the email address you entered is registered with Inventra, a verification code will be sent to your inbox. Please check your inbox and spam folder. If you entered an incorrect email address, you can go back and change it.</p>
+            </div>
+          </aside>
+          <p className="sub">Enter the six-digit code here if you receive one at <strong>{maskEmail(email)}</strong>.</p>
           {error && <div className="auth-error" role="alert">{error}</div>}
           <form onSubmit={verify}>
             <div className="otp-row" onPaste={paste} aria-label="Six-digit recovery code">

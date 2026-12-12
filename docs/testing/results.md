@@ -5,6 +5,7 @@
 | Command | Observed result |
 | --- | --- |
 | `npm test` | Vitest 67/67 across two files. Includes recovery enumeration, OTP attempts/expiry, resend cooldown and post-cooldown replacement, five-issuance limit, invalidated previous challenge, concurrent reset replay and session invalidation. Mail is mocked. |
+| `npm run test:recovery-ui` | Registered and unregistered mocked submissions produce byte-identical persistent notice text; successful resend preserves it. Verified 1440/768/390 widths in light and dark themes, including masked email and Change Email. |
 | `npm run verify:smtp` | Gmail SMTP connection and authentication passed over required STARTTLS with certificate validation. This command sends no email and does not prove message acceptance or inbox delivery. |
 | `npm run test:postman` | Recovery collection run: 39 requests, 21 assertions, 0 failures. Recovery negative requests accept the expected unconfigured mail/HMAC state. |
 | `npm run typecheck`, `npm run lint`, `npm run build`, `npm audit --omit=dev` | Pass; production dependency audit reports zero vulnerabilities. |

@@ -24,7 +24,8 @@
     "demo:queries": "node --import tsx backend/src/scripts/demo-queries.ts",
     "benchmark:indexes": "node --import tsx backend/src/scripts/benchmark-indexes.ts",
     "atlas:check": "node --env-file=.env.atlas --import tsx backend/src/scripts/atlas-check.ts",
-    "verify:smtp": "node --import tsx --env-file=.env backend/src/scripts/verify-smtp.ts"
+    "verify:smtp": "node --import tsx --env-file=.env backend/src/scripts/verify-smtp.ts",
+    "test:recovery-ui": "node scripts/recovery-ui-review.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

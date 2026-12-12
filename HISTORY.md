@@ -100,3 +100,9 @@
 - `npm run verify:smtp` PASS: Gmail connection and authentication verified. This does not establish message acceptance or inbox delivery; no email was sent.
 - Final regression after adding successful resend-after-cooldown and hourly issuance-cap tests: 67/67 Vitest, 39 Postman requests/21 assertions/0 failures, typecheck, lint, production build and zero-vulnerability production audit PASS. Historical verification remains 300/300 unique transactions with zero errors.
 - Asked for a user-authorized test recipient. No address was available, so live OTP delivery, resend and full inbox-confirmed recovery remain pending. No CMS-CHAT files or existing Inventra administrator credentials were changed.
+
+## 2026-12-12 — Session 13, generic recovery notice
+- User requested a persistent informational notice on verification after initial request and successful resend, with identical wording for registered/unregistered addresses and no claim that email was sent.
+- Added the requested conditional wording in a persistent accessible status banner with an informational icon and Inventra green surface. Replaced the unconditional “code sent” copy and masked the email while retaining Change Email.
+- Expanded the Playwright browser check to submit registered and unregistered mock requests, compare notice text exactly, resend successfully, and verify the same notice remains. Checked desktop/tablet/mobile in light and dark modes; zero horizontal overflow.
+- Backend security controls and SMTP config were unchanged. API tests continue to confirm generic recovery responses and suppression of mail for unknown accounts.

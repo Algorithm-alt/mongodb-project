@@ -3,6 +3,8 @@
 ## Implemented refinement — 12 December 2026
 The implementation in `frontend/src/index.css` takes precedence over the initial reference targets below. The desktop sidebar is fixed at 240px with a 64px top bar and thin mint scrollbar. The shell uses forest #092e27 (#07211d dark), primary #087f46 (#10b981 dark) and mobile active mint #6ee7b7. Compact 16–22px GHS KPIs expose full values by title and accessible label. Full names wrap in the category legend; the donut stacks within narrow cards. Charts stack below 741px. At 900px and below, a 58px header and five-slot bottom bar replace the sidebar, with safe-area padding and More for secondary routes. The product table becomes cards on phones. See [rendered evidence](docs/evidence/ui/final-review/).
 
+Password recovery uses a persistent `role="status"` informational banner with a subtle green surface, readable muted body text and an emerald info icon; it remains visible across OTP resend and uses identical conditional language for all addresses. Styling is in `frontend/src/recovery.css`.
+
 ## Brand
 - **Name:** Inventra
 - **Tagline:** Inventory. Simplified.
