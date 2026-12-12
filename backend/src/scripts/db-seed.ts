@@ -1,7 +1,7 @@
 ﻿import type { Db } from "mongodb";
 import { pathToFileURL } from "node:url";
 import { HISTORY_BATCH, HISTORY_TRANSACTIONS, historyExists, verifyHistory } from "./history.js";
-import bcrypt from "bcryptjs";
+import { hashPassword } from '../services/password.js';
 import { connectToDatabase, closeDatabase } from "../database/mongo.js";
 import { ensureCollectionsAndIndexes } from "../database/init.js";
 import { config, assertAllowedDbName } from "../config/env.js";
@@ -174,8 +174,7 @@ async function main() {
   const users = db.collection("users");
   const existingAdmin = await users.findOne({ email: config.seedAdminEmail });
   if (!existingAdmin) {
-    if (config.seedAdminPassword.length < 12 || Buffer.byteLength(config.seedAdminPassword) > 72) throw new Error("Set a private SEED_ADMIN_PASSWORD (12 characters minimum, 72 bytes maximum)");
-    const passwordHash = await bcrypt.hash(config.seedAdminPassword, config.bcryptSaltRounds);
+    const passwordHash = await hashPassword(config.seedAdminPassword);
     await users.insertOne({
       name: SEED_ADMIN_NAME,
       email: config.seedAdminEmail.toLowerCase(),

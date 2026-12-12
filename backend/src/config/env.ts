@@ -33,7 +33,11 @@ const secret = process.env.JWT_SECRET;
 const validSecret = secret && secret.length >= 32 && !secret.startsWith("replace-");
 if ((process.env.NODE_ENV === "production" || mongoUri.startsWith("mongodb+srv:")) && !validSecret) throw new Error("Set a private JWT_SECRET (at least 32 characters)");
 
+const loginIpLimit = Number(process.env.LOGIN_IP_LIMIT || 30);
+if (!Number.isSafeInteger(loginIpLimit) || loginIpLimit < 1 || loginIpLimit > 10000) throw new Error('Invalid LOGIN_IP_LIMIT');
+
 export const config = {
+  loginIpLimit,
   nodeEnv: process.env.NODE_ENV ?? "development",
   port: Number(process.env.PORT ?? 4000),
   mongoUri,

@@ -5,11 +5,15 @@ import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import { config } from "./config/env.js";
+import { smtpMailer, type Mailer } from './services/mail.js';
 import { apiRouter } from "./routes/index.js";
 import { AppError, errorHandler, notFoundHandler } from "./middleware/error.js";
 
-export function createApp() {
+export function createApp(testMailer?: Mailer) {
   const app = express();
+  if (testMailer && config.nodeEnv !== 'test') throw new Error('Mail capture is test-only');
+  app.locals.mailer = testMailer ?? smtpMailer();
+  app.use('/api/v1/auth', (_req,res,next) => { res.set('Cache-Control','no-store'); res.set('Referrer-Policy','no-referrer'); next(); });
   app.set("query parser", "simple");
   app.use(helmet());
   app.use(cors({ origin: config.clientOrigin, credentials: true }));
@@ -25,8 +29,8 @@ export function createApp() {
     }
     next();
   });
-  app.use("/api/v1/auth/login", rateLimit({ windowMs: 900000, limit: 12, skipSuccessfulRequests: true, standardHeaders: true, legacyHeaders: false }));
-  app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 300, standardHeaders: true, legacyHeaders: false }));
+  app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 300, standardHeaders: true, legacyHeaders: false,
+    skip: req => /^\/api\/v1\/auth\/(login|forgot-password|resend-reset-code|verify-reset-code|reset-password)\/?$/i.test(req.path) }));
 
   app.get("/", (_req, res) => res.json({ name: "Inventra API", status: "ok" }));
   app.use("/api/v1", apiRouter);

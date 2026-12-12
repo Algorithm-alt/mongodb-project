@@ -1,5 +1,5 @@
 ﻿import { useState } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { Logo } from "../components/brand/Logo";
 import { Boxes, ShieldCheck, BarChart3, ArrowRight } from "lucide-react";
@@ -47,6 +47,10 @@ export function LoginPage() {
             <div className="field">
               <label className="label" htmlFor="password">Password</label>
               <input id="password" className="input" autoComplete="current-password" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password" required />
+            </div>
+            <div className="auth-form-options">
+              <span />
+              <Link className="auth-link" to="/forgot-password">Forgot password?</Link>
             </div>
             <button className="btn btn-primary" type="submit" disabled={busy} style={{width:"100%", justifyContent:"center", marginTop:8, height:44}}>
               {busy ? <span className="spinner" /> : <><span>Sign in</span><ArrowRight size={16}/></>}

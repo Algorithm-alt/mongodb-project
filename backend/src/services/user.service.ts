@@ -1,7 +1,6 @@
 import { ObjectId, type Filter } from "mongodb";
-import bcrypt from "bcryptjs";
+import { hashPassword, publicUser } from './password.js';
 import { getDb } from "../database/mongo.js";
-import { config } from "../config/env.js";
 import { AppError } from "../middleware/error.js";
 import type { AuthUser, Role } from "../middleware/auth.js";
 import { recordActivity } from "./activity.service.js";
@@ -41,7 +40,7 @@ export async function listUsers(query: any) {
   if (query.role && ROLES.includes(query.role)) filter.role = query.role;
 
   const [items, total] = await Promise.all([
-    db.collection("users").find(filter, { projection: { passwordHash: 0 } }).sort({ createdAt: -1, _id: 1 }).skip(skip).limit(limit).toArray(),
+    db.collection("users").find(filter, { projection: publicUser }).sort({ createdAt: -1, _id: 1 }).skip(skip).limit(limit).toArray(),
     db.collection("users").countDocuments(filter),
   ]);
   return { items, pagination: pagination(page, limit, total) };
@@ -53,7 +52,7 @@ export async function createUser(input: UserInput, actor: AuthUser) {
   const existing = await db.collection("users").findOne({ email });
   if (existing) throw new AppError(409, "DUPLICATE_KEY", "A user with this email already exists");
   const now = new Date();
-  const passwordHash = await bcrypt.hash(input.password, config.bcryptSaltRounds);
+  const passwordHash = await hashPassword(input.password);
   const doc = {
     name: input.name.trim(),
     email,
@@ -91,10 +90,13 @@ export async function updateUser(id: string, input: Partial<UserInput>, actor: A
       update.email = email;
     }
   }
-  if (input.password) update.passwordHash = await bcrypt.hash(input.password, config.bcryptSaltRounds);
+  if (input.password) update.passwordHash = await hashPassword(input.password);
 
   const revoke = input.password || input.isActive === false;
-  const result = await db.collection("users").findOneAndUpdate({ _id: new ObjectId(id) }, { $set: update, ...(revoke ? { $inc: { tokenVersion: 1 } } : {}) }, { returnDocument: "after", projection: { passwordHash: 0 } });
+  const result = await db.collection("users").findOneAndUpdate({ _id: new ObjectId(id) }, {
+    $set: update, ...(revoke ? { $inc: { tokenVersion: 1 } } : {}),
+    ...(revoke || update.email ? { $unset: { recoveryId: '' } } : {}),
+  }, { returnDocument: "after", projection: publicUser });
   await recordActivity("user.updated", actor, { type: "user", id, label: (result as any)?.name }, { fields: Object.keys(input) });
   return result;
 }

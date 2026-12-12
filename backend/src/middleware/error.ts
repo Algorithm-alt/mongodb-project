@@ -18,6 +18,7 @@ export function notFoundHandler(_req: Request, res: Response) {
 
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
   if (err instanceof AppError) {
+    if (err.statusCode === 429) res.setHeader('Retry-After', String((err.details as {retryAfter:number}).retryAfter));
     return res.status(err.statusCode).json({
       error: { code: err.code, message: err.message, details: err.details },
     });

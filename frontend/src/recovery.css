@@ -1,0 +1,38 @@
+.auth-form-options { display:flex; justify-content:flex-end; margin:-6px 0 10px; }
+.auth-link { color:var(--primary); font-size:12px; font-weight:700; }
+.auth-link:hover { text-decoration:underline; }
+.auth-recovery-shell { grid-template-columns:1fr; place-items:center; background:
+  radial-gradient(circle at 15% 15%, rgba(16,185,129,.10), transparent 28%), var(--background); }
+.auth-recovery-side { position:relative; width:min(520px,calc(100% - 32px)); margin:32px auto; display:flex; justify-content:center; }
+.recovery-card { text-align:left; }
+.recovery-brand { margin-bottom:20px; }
+.recovery-icon { width:44px; height:44px; border-radius:12px; background:var(--primary-soft); color:var(--primary); display:flex; align-items:center; justify-content:center; margin-bottom:16px; }
+.recovery-card h2 { font-size:26px; }
+.recovery-card .sub { line-height:1.55; }
+.recovery-submit { width:100%; height:44px; justify-content:center; margin-top:8px; text-decoration:none; }
+.auth-back { position:absolute; left:0; bottom:calc(100% + 12px); display:flex; align-items:center; gap:7px; color:var(--muted); font-size:12px; font-weight:600; }
+.auth-back:hover { color:var(--foreground); }
+.otp-row { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin:4px 0 12px; }
+.otp-input { width:100%; height:56px; border:1px solid var(--border); border-radius:10px; background:var(--surface); text-align:center; font-size:22px; font-weight:700; color:var(--foreground); outline:none; }
+.otp-input:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(16,185,129,.12); }
+.recovery-countdowns { min-height:24px; display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:11px; color:var(--muted); }
+.resend-button { background:none; padding:4px 0; }
+.resend-button:disabled { color:var(--muted); cursor:not-allowed; opacity:.8; }
+.password-control { position:relative; }
+.password-control .input { padding-right:44px; }
+.password-toggle { position:absolute; right:8px; top:50%; transform:translateY(-50%); width:32px; height:32px; display:flex; align-items:center; justify-content:center; color:var(--muted); border-radius:7px; }
+.password-toggle:hover { background:var(--surface-3); color:var(--foreground); }
+.password-meter { display:flex; gap:12px; margin-top:7px; color:var(--muted); font-size:11px; }
+.password-meter span.valid { color:var(--success); }
+.reset-expiry { margin:2px 0 8px; }
+.recovery-success { text-align:center; }
+.recovery-success .recovery-brand { display:flex; justify-content:center; }
+.success-icon { width:64px; height:64px; border-radius:999px; background:var(--primary-soft); color:var(--primary); display:flex; align-items:center; justify-content:center; margin:8px auto 18px; }
+.recovery-success .sub { max-width:360px; margin-left:auto; margin-right:auto; }
+@media (max-width: 640px) {
+  .auth-recovery-side { width:min(520px,calc(100% - 24px)); margin:56px auto 24px; }
+  .recovery-card { padding:22px; }
+  .otp-row { gap:5px; }
+  .otp-input { height:50px; font-size:20px; }
+  .recovery-countdowns { align-items:flex-start; }
+}

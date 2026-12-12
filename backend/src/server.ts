@@ -1,9 +1,10 @@
 import { createApp } from "./app.js";
+import { ensureAuthStorage } from './database/init.js';
 import { config } from "./config/env.js";
 import { connectToDatabase, closeDatabase } from "./database/mongo.js";
 
 async function start() {
-  await connectToDatabase();
+  await ensureAuthStorage(await connectToDatabase());
   const app = createApp();
   const server = app.listen(config.port, () => {
     console.log(`Inventra API listening on http://localhost:${config.port}`);

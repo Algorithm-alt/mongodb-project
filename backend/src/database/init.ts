@@ -4,6 +4,7 @@ import { assertAllowedDbName } from "../config/env.js";
 
 export async function ensureCollectionsAndIndexes(db: Db) {
   assertAllowedDbName(db.databaseName);
+  await ensureAuthStorage(db);
   const existing = new Set((await db.listCollections({}, { nameOnly: true }).toArray()).map(c => c.name));
 
   const ensure = async (name: string, options?: Parameters<Db["createCollection"]>[1]) => {
@@ -91,4 +92,28 @@ export async function ensureCollectionsAndIndexes(db: Db) {
   await db.collection(COLLECTIONS.activityLogs).createIndex({ createdAt: -1 }, { name: "idx_activity_time" });
   await db.collection(COLLECTIONS.activityLogs).createIndex({ createdAt: -1, _id: -1 }, { name: "idx_activity_cursor" });
   await db.collection(COLLECTIONS.customers).createIndex({ email: 1 }, { name: "idx_customer_email" });
+}
+
+export async function ensureAuthStorage(db: Db) {
+  assertAllowedDbName(db.databaseName);
+  const existing = await db.listCollections({}, {nameOnly:true}).toArray();
+  const create = async (name:string, required:string[], properties:Record<string,unknown>) => {
+    if (!existing.some(c => c.name === name)) {
+      try { await db.createCollection(name, { validator:{ $jsonSchema:{bsonType:'object', required, properties} } }); }
+      catch (err) { if ((err as {code?:number}).code !== 48) throw err; }
+    }
+  };
+  const date = {bsonType:'date'};
+  const digest = {bsonType:'string', pattern:'^[a-f0-9]{64}$'};
+  await create(COLLECTIONS.authLimits, ['revision','hits','cleanupAt'], {
+    _id:digest, revision:{bsonType:'string'}, hits:{bsonType:'array',items:date}, blockedUntil:date, cleanupAt:date,
+  });
+  await create(COLLECTIONS.passwordRecovery, ['userId','issuedAt','expiresAt','resendAvailableAt','failedAttempts','status'], {
+    _id:{bsonType:'string'}, userId:{bsonType:'objectId'}, issuedAt:date, expiresAt:date, resendAvailableAt:date,
+    failedAttempts:{bsonType:'int',minimum:0,maximum:5}, status:{enum:['pending','active','failed','locked','verified','used','superseded']},
+    codeDigest:digest, resetTokenDigest:digest, resetTokenExpiresAt:date, usedAt:date,
+  });
+  await db.collection('authLimits').createIndex({cleanupAt:1},{expireAfterSeconds:0,name:'ttl_auth_limits'});
+  await db.collection('passwordRecovery').createIndex({expiresAt:1},{expireAfterSeconds:0,name:'ttl_password_recovery'});
+  await db.collection('passwordRecovery').createIndex({userId:1,issuedAt:-1},{name:'idx_recovery_user'});
 }

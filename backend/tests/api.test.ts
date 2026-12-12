@@ -6,8 +6,10 @@ import { createApp } from "../src/app.js";
 import { connectToDatabase, closeDatabase } from "../src/database/mongo.js";
 import { ensureCollectionsAndIndexes } from "../src/database/init.js";
 import { assertAtlasUri, assertAllowedDbName, config } from "../src/config/env.js";
+import type { Message } from "../src/services/mail.js";
 
-const app = createApp();
+const delivered: Message[] = [];
+const app = createApp(async message => { delivered.push(message); });
 let db: Db;
 
 const PASSWORD = "Passw0rd123!";
@@ -16,6 +18,7 @@ const seedUsers = {
   manager: { name: "Test Manager", email: "manager@inventra.test", role: "inventory_manager", isActive: true },
   sales: { name: "Test Sales", email: "sales@inventra.test", role: "sales_officer", isActive: true },
   viewer: { name: "Test Viewer", email: "viewer@inventra.test", role: "viewer", isActive: true },
+  recovery: { name: "Test Recovery", email: "recovery@inventra.test", role: "sales_officer", isActive: true },
   inactive: { name: "Inactive User", email: "inactive@inventra.test", role: "viewer", isActive: false },
 } as const;
 
@@ -501,5 +504,133 @@ describe("reports & activity logs", () => {
     const res = await request(app).get("/api/v1/activity-logs?action=product.created").set(bearer("admin"));
     expect(res.status).toBe(200);
     expect(res.body.data.every((l: any) => l.action === "product.created")).toBe(true);
+  });
+});
+
+describe("password recovery", () => {
+  it("blocks a login account and IP after five consecutive failures for 15 minutes", async () => {
+    await db.collection("authLimits").deleteMany({});
+    for (let attempt=0; attempt<5; attempt++) {
+      const result = await request(app).post("/api/v1/auth/login")
+        .set("X-Forwarded-For","203.0.113.50")
+        .send({email:seedUsers.recovery.email,password:"WrongPassword123!"});
+      expect([401,429]).toContain(result.status);
+    }
+    const blocked = await request(app).post("/api/v1/auth/login")
+      .set("X-Forwarded-For","203.0.113.50")
+      .send({email:seedUsers.recovery.email,password:PASSWORD});
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error.code).toBe("RATE_LIMITED");
+  });
+
+  it("returns comparable generic responses and sends no code for an unregistered email", async () => {
+    delivered.length = 0;
+    const registered = await request(app).post("/api/v1/auth/forgot-password").send({email:seedUsers.recovery.email});
+    const unregistered = await request(app).post("/api/v1/auth/forgot-password").send({email:"missing@inventra.test"});
+    expect(registered.status).toBe(202);
+    expect(unregistered.status).toBe(202);
+    expect(registered.body.data.message).toBe(unregistered.body.data.message);
+    expect(Object.keys(registered.body.data).sort()).toEqual(Object.keys(unregistered.body.data).sort());
+    expect(delivered.filter(message=>message.to===seedUsers.recovery.email)).toHaveLength(1);
+    expect(delivered.filter(message=>message.to==="missing@inventra.test")).toHaveLength(0);
+  });
+
+  it("enforces the 60-second resend cooldown", async () => {
+    await db.collection("authLimits").deleteMany({});
+    const issued = await request(app).post("/api/v1/auth/forgot-password").send({email:seedUsers.recovery.email});
+    expect(issued.status).toBe(202);
+    const resend = await request(app).post("/api/v1/auth/resend-reset-code").send({email:seedUsers.recovery.email});
+    expect(resend.status).toBe(429);
+  });
+
+  it("rejects a challenge after its 15-minute expiry", async () => {
+    await db.collection("authLimits").deleteMany({});
+    delivered.length = 0;
+    const issued = await request(app).post("/api/v1/auth/forgot-password").send({email:seedUsers.recovery.email});
+    const challengeId = issued.body.data.challengeId as string;
+    const mail = delivered.filter(message=>message.to===seedUsers.recovery.email).at(-1)!;
+    const code = mail.text.match(/\b\d{6}\b/)![0];
+    await db.collection("passwordRecovery").updateOne({_id:challengeId},{$set:{expiresAt:new Date(Date.now()-1000)}});
+    const result = await request(app).post("/api/v1/auth/verify-reset-code").send({
+      email:seedUsers.recovery.email, challengeId, code,
+    });
+    expect(result.status).toBe(400);
+    expect(result.body.error.code).toBe("INVALID_CODE");
+  });
+
+  it("invalidates the previous OTP and reset grant when replacement code is issued", async () => {
+    await db.collection("authLimits").deleteMany({});
+    delivered.length = 0;
+    const first = await request(app).post("/api/v1/auth/forgot-password").send({email:seedUsers.recovery.email});
+    const firstChallenge = first.body.data.challengeId as string;
+    const firstMail = delivered.find(message=>message.to===seedUsers.recovery.email)!;
+    const firstCode = firstMail.text.match(/\b\d{6}\b/)![0];
+
+    await db.collection("authLimits").deleteMany({});
+    const second = await request(app).post("/api/v1/auth/resend-reset-code").send({email:seedUsers.recovery.email});
+    const secondChallenge = second.body.data.challengeId as string;
+    expect(secondChallenge).not.toBe(firstChallenge);
+    const secondMail = delivered.filter(message=>message.to===seedUsers.recovery.email).at(-1)!;
+    const secondCode = secondMail.text.match(/\b\d{6}\b/)![0];
+
+    const old = await request(app).post("/api/v1/auth/verify-reset-code").send({
+      email:seedUsers.recovery.email, challengeId:firstChallenge, code:firstCode,
+    });
+    expect(old.status).toBe(400);
+    expect(old.body.error.code).toBe("INVALID_CODE");
+    const current = await request(app).post("/api/v1/auth/verify-reset-code").send({
+      email:seedUsers.recovery.email, challengeId:secondChallenge, code:secondCode,
+    });
+    expect(current.status).toBe(200);
+  });
+
+  it("locks a challenge after five incorrect OTP attempts", async () => {
+    await db.collection("authLimits").deleteMany({});
+    delivered.length = 0;
+    const issued = await request(app).post("/api/v1/auth/forgot-password").send({email:seedUsers.recovery.email});
+    const challengeId = issued.body.data.challengeId as string;
+    for (let attempt=0; attempt<5; attempt++) {
+      const result = await request(app).post("/api/v1/auth/verify-reset-code").send({
+        email:seedUsers.recovery.email, challengeId, code:"000000",
+      });
+      expect([400,429]).toContain(result.status);
+    }
+    const locked = await request(app).post("/api/v1/auth/verify-reset-code").send({
+      email:seedUsers.recovery.email, challengeId, code:"123456",
+    });
+    expect([400,429]).toContain(locked.status);
+  });
+
+  it("uses a reset grant once and invalidates existing sessions", async () => {
+    await db.collection("authLimits").deleteMany({});
+    delivered.length = 0;
+    const login = await request(app).post("/api/v1/auth/login").send({email:seedUsers.recovery.email,password:PASSWORD});
+    expect(login.status).toBe(200);
+    const oldToken = login.body.data.token as string;
+
+    const issued = await request(app).post("/api/v1/auth/forgot-password").send({email:seedUsers.recovery.email});
+    const challengeId = issued.body.data.challengeId as string;
+    const mail = delivered.filter(message=>message.to===seedUsers.recovery.email).at(-1)!;
+    const code = mail.text.match(/\b\d{6}\b/)![0];
+    const verified = await request(app).post("/api/v1/auth/verify-reset-code").send({
+      email:seedUsers.recovery.email, challengeId, code,
+    });
+    expect(verified.status).toBe(200);
+    const resetToken = verified.body.data.resetToken as string;
+    const resetPayload = {
+      email:seedUsers.recovery.email, challengeId, resetToken, newPassword:"RecoveryNew123!", confirmPassword:"RecoveryNew123!",
+    };
+    const concurrent = await Promise.all([
+      request(app).post("/api/v1/auth/reset-password").send(resetPayload),
+      request(app).post("/api/v1/auth/reset-password").send(resetPayload),
+    ]);
+    expect(concurrent.filter(result=>result.status===200)).toHaveLength(1);
+    expect(concurrent.filter(result=>result.status===400).length).toBeGreaterThanOrEqual(1);
+    const replay = await request(app).post("/api/v1/auth/reset-password").send({
+      email:seedUsers.recovery.email, challengeId, resetToken, newPassword:"AnotherPass123!", confirmPassword:"AnotherPass123!",
+    });
+    expect(replay.status).toBe(400);
+    expect(replay.body.error.code).toBe("INVALID_RESET");
+    await request(app).get("/api/v1/auth/me").set("Authorization",`Bearer ${oldToken}`).expect(401);
   });
 });

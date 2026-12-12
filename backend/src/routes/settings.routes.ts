@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { newPassword as passwordPolicy } from '../services/password.js';
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { validateBody } from "../middleware/validate.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
@@ -21,8 +22,8 @@ const profileSchema = z.object({
 }).refine((v) => v.name !== undefined || v.email !== undefined, { message: "Provide name or email" });
 
 const passwordSchema = z.object({
-  currentPassword: z.string().min(1),
-  newPassword: z.string().min(8).max(128),
+  currentPassword: z.string().min(1).max(512),
+  newPassword: passwordPolicy,
 });
 
 settingsRouter.get("/", requireAuth, asyncHandler(async (_req, res) => {

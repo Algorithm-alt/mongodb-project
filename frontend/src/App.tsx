@@ -3,6 +3,10 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { Protected } from "./components/layout/Protected";
 import { AppShell } from "./components/layout/AppShell";
 import { LoginPage } from "./pages/LoginPage";
+import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
+import { VerifyResetCodePage } from "./pages/VerifyResetCodePage";
+import { ResetPasswordPage } from "./pages/ResetPasswordPage";
+import { PasswordResetSuccessPage } from "./pages/PasswordResetSuccessPage";
 
 const DashboardPage = lazy(() => import("./pages/DashboardPage").then(m => ({ default: m.DashboardPage })));
 const ProductsPage = lazy(() => import("./pages/ProductsPage").then(m => ({ default: m.ProductsPage })));
@@ -25,6 +29,10 @@ export default function App() {
     <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/verify-reset-code" element={<VerifyResetCodePage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/password-reset-success" element={<PasswordResetSuccessPage />} />
         <Route element={<Protected />}>
           <Route element={<AppShell />}>
             <Route index element={<DashboardPage />} />

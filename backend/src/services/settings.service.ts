@@ -1,7 +1,6 @@
 import { ObjectId } from "mongodb";
-import bcrypt from "bcryptjs";
+import { matchesPassword, hashPassword, publicUser } from './password.js';
 import { getDb } from "../database/mongo.js";
-import { config } from "../config/env.js";
 import { AppError } from "../middleware/error.js";
 import type { AuthUser } from "../middleware/auth.js";
 import { recordActivity } from "./activity.service.js";
@@ -49,8 +48,8 @@ export async function updateProfile(actor: AuthUser, input: { name?: string; ema
   }
   const result = await db.collection("users").findOneAndUpdate(
     { _id: new ObjectId(actor.userId) },
-    { $set: update },
-    { returnDocument: "after", projection: { passwordHash: 0 } }
+    { $set: update, ...(update.email && update.email !== actor.email ? { $unset: { recoveryId: '' } } : {}) },
+    { returnDocument: "after", projection: publicUser }
   );
   if (!result) throw new AppError(404, "NOT_FOUND", "User not found");
   await recordActivity("user.profile_updated", actor, { type: "user", id: actor.userId, label: (result as any).name }, { fields: Object.keys(input) });
@@ -61,11 +60,12 @@ export async function changePassword(actor: AuthUser, currentPassword: string, n
   const db = getDb();
   const user: any = await db.collection("users").findOne({ _id: new ObjectId(actor.userId) });
   if (!user) throw new AppError(404, "NOT_FOUND", "User not found");
-  const ok = await bcrypt.compare(currentPassword, user.passwordHash);
+  const ok = await matchesPassword(currentPassword, user.passwordHash);
   if (!ok) throw new AppError(400, "INVALID_PASSWORD", "Current password is incorrect");
-  if (await bcrypt.compare(newPassword, user.passwordHash)) throw new AppError(400, "SAME_PASSWORD", "New password must differ from the current password");
-  const passwordHash = await bcrypt.hash(newPassword, config.bcryptSaltRounds);
-  await db.collection("users").updateOne({ _id: user._id }, { $set: { passwordHash, updatedAt: new Date() }, $inc: { tokenVersion: 1 } });
+  if (await matchesPassword(newPassword, user.passwordHash)) throw new AppError(400, "SAME_PASSWORD", "New password must differ from the current password");
+  const passwordHash = await hashPassword(newPassword);
+  const result = await db.collection("users").updateOne({ _id: user._id, passwordHash: user.passwordHash, isActive:true }, { $set: { passwordHash, updatedAt: new Date() }, $inc: { tokenVersion: 1 }, $unset:{ recoveryId:'' } });
+  if (!result.modifiedCount) throw new AppError(409, 'STALE_PASSWORD', 'Please sign in again');
   await recordActivity("user.password_changed", actor, { type: "user", id: actor.userId, label: user.name }, {});
   return { changed: true };
 }

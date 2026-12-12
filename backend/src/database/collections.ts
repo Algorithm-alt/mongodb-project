@@ -8,6 +8,8 @@ export const COLLECTIONS = {
   stockMovements: "stockMovements",
   activityLogs: "activityLogs",
   sessions: "sessions",
+  authLimits: "authLimits",
+  passwordRecovery: "passwordRecovery",
   settings: "settings",
 } as const;
 

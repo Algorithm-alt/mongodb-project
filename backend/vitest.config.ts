@@ -17,6 +17,7 @@ export default defineConfig({
       ALLOW_UNSAFE_STANDALONE_SALES: "true",
       SEED_ADMIN_EMAIL: "admin@inventra.test",
       SEED_ADMIN_PASSWORD: "AdminPass123!",
+      PASSWORD_RESET_HMAC_SECRET: "inventra-test-password-reset-hmac-secret-32",
     },
   },
 });
