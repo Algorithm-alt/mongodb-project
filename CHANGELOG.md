@@ -1,5 +1,10 @@
 # CHANGELOG.md — Inventra
 
+## 2026-12-12 — Atlas environment preparation
+- Added isolated `.env.atlas` and a tracked placeholder template; preserved local `.env` and documented private connection setup.
+- Explicitly ignored the private Atlas profile while allowing only its placeholder example to be tracked.
+- No live Atlas connection, application switch or data migration was performed.
+
 ## 2026-12-12 — Account-neutral recovery notice
 - Added a persistent conditional password-recovery information banner after code requests and resends, without confirming email delivery or account existence.
 - Kept the destination email masked and added registered/unregistered/resend UI assertions across desktop, tablet and mobile themes.

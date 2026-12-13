@@ -28,7 +28,7 @@ try {
   const changed = [];
   for (const file of new Set([...previous.keys(), ...current.keys()])) {
     if (previous.get(file) === current.get(file)) continue;
-    if (!/^[\w./-]+$/.test(file) || file.startsWith('/') || file.includes('..') || /(^|\/)(\.git|\.env(?!\.example$)|node_modules|dist|secrets)(\/|$)/.test(file)) throw new Error(`Unexpected path: ${file}`);
+    if (!/^[\w./-]+$/.test(file) || file.startsWith('/') || file.includes('..') || /(^|\/)(\.git|\.env(?!\.example$|\.atlas\.example$)[^/]*|node_modules|dist|secrets)(\/|$)/.test(file)) throw new Error(`Unexpected path: ${file}`);
     const before = previous.has(file) ? digest(run(root,'cat-file','blob',previous.get(file))) : undefined;
     const data = current.has(file) ? run(root,'cat-file','blob',current.get(file)) : undefined;
     const after = data && digest(data);

@@ -108,3 +108,9 @@
 - Reuse the existing CMS-CHAT Gmail SMTP transport at `smtp.gmail.com:587` with required STARTTLS and certificate validation. Store credentials only in the gitignored local `.env`.
 - Use `Inventra` as the Nodemailer sender display name while preserving Inventra email templates. Distinguish successful SMTP authentication from provider message acceptance and inbox delivery.
 - Do not send live recovery mail until the user supplies an authorized test inbox; do not assume the configured sender mailbox is an authorized recipient.
+
+## D-022 — Separate Atlas environment profile (2026-12-12)
+- Keep the working local MongoDB target in `.env`; prepare Atlas settings in a separately ignored `.env.atlas` and provide a tracked placeholder-only `.env.atlas.example`.
+- Use the backend's existing `MONGODB_URI` and `MONGODB_DB_NAME` settings, with the Atlas URI constrained to the `inventra_app` user and `inventra_db`.
+- Do not let dotenv fallback silently import local SMTP credentials into the Atlas profile; mail fields remain blank until privately configured for an Atlas deployment.
+- Do not switch the app, migrate data, initialize Atlas, or attempt a connection before the owner privately completes the URI.

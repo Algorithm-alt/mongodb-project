@@ -15,10 +15,14 @@ blob-report/
 # Env / secrets
 .env
 .env.*
+.env.atlas
 !.env.example
+!.env.atlas.example
 **/.env
 **/.env.*
+**/.env.atlas
 !**/.env.example
+!**/.env.atlas.example
 
 # Logs
 *.log

@@ -111,3 +111,9 @@
 - Reviewed the rendered mobile verification screen after the user reported the informational notice overlapped the “Verify your code” heading.
 - Removed the negative top margin and added a browser assertion that the notice begins at least 8px below the heading.
 - Fresh Vite/Playwright check passes on desktop, tablet and mobile in both themes; screenshots refreshed. No SMTP or backend security code changed.
+
+## 2026-12-12 — Session 15, Atlas environment preparation
+- Prepared a separate `.env.atlas` connection profile and tracked `.env.atlas.example`; preserved the existing local `.env` and did not connect to Atlas or migrate data.
+- Confirmed backend and Atlas checker use `MONGODB_URI` with `MONGODB_DB_NAME`; the existing `atlas:check` script loads `.env.atlas`.
+- Added explicit ignore/allow rules so `.env.atlas` stays private and `.env.atlas.example` can be tracked. Atlas username is `inventra_app`, target database is `inventra_db`; no password or existing secret was copied or exposed.
+- Atlas connection remains unverified until the owner privately replaces the host/password placeholders and allows network access. No application switch or data initialization was performed.

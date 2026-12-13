@@ -1,6 +1,13 @@
 ﻿# PROGRESS.md - Inventra Progress Tracker
 
-Last updated: 2026-12-12 (Session 14)
+Last updated: 2026-12-12 (Session 15)
+
+## Session 15 — Atlas environment preparation
+- [x] Identified backend MongoDB settings: `MONGODB_URI` and `MONGODB_DB_NAME`.
+- [x] Added private `.env.atlas` and placeholder-only `.env.atlas.example`; local `.env` was preserved.
+- [x] Confirmed Atlas profile/example ignore behavior is explicit; documented the existing `npm run atlas:check` command and Node `--env-file` loading.
+- [x] Kept Atlas user/database scoped to `inventra_app` / `inventra_db`; no migration, DB initialization or Atlas connection attempted.
+- [ ] Owner privately fills the Atlas cluster host and URL-encoded password, then runs `npm run atlas:check`. Atlas connectivity is not yet verified.
 
 ## Session 14 — recovery banner spacing
 - [x] Corrected the informational card overlapping the verification heading; preserved the notice and layout at all supported test widths.
