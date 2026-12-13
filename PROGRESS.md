@@ -7,6 +7,7 @@ Last updated: 2026-12-12 (Session 15)
 - [x] Added private `.env.atlas` and placeholder-only `.env.atlas.example`; local `.env` was preserved.
 - [x] Confirmed Atlas profile/example ignore behavior is explicit; documented the existing `npm run atlas:check` command and Node `--env-file` loading.
 - [x] Kept Atlas user/database scoped to `inventra_app` / `inventra_db`; no migration, DB initialization or Atlas connection attempted.
+- [x] Committed as `b94e1ca` and safely synchronized; remote main verified at `9e143853f4e26da61afe27c8967b6ed662899ce8c5062c0790cd9f2e69b95562`.
 - [ ] Owner privately fills the Atlas cluster host and URL-encoded password, then runs `npm run atlas:check`. Atlas connectivity is not yet verified.
 
 ## Session 14 — recovery banner spacing
